@@ -12,6 +12,17 @@ The Sobel operator is one of the most popular edge detection operators, with app
 
 <mark>This project implements the four-direction 5×5 Sobel operator in three versions: a direct scalar C version, an optimized scalar C version and an AVX2 version. The AVX2 version is written in x86-64 assembly using SIMD instructions, which need no specialized hardware. The direct version computes every filter directly from its weights and is the golden reference for error checking. The optimized scalar and AVX2 versions use the separable form for the horizontal and vertical filters and the sum-difference transformation of [1] for the diagonal filters. Through data-level parallelism, the group aims to achieve speedup over the optimized scalar version (the SIMD speedup, same algorithm) and over the direct version (the total speedup). The group will also compare the 3×3 two-direction, 5×5 two-direction and 5×5 four-direction operators in scalar C. The optimized scalar and AVX2 versions are each checked against the direct version gradient by gradient, before any absolute value or sum, and the direct version is checked against hand-worked values and OpenCV.</mark> Execution time and speedup are measured at 512×512, 1024×1024 and 2048×2048.
 
+## Milestone #2
+
+[Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)
+
+ 
+### Mid-project milestone (Week 10)
+ 
+- [ ] Read and write PNG images in C (stb_image and stb_image_write)
+- [ ] <mark>Scalar 3×3, 5×5 two-direction and 5×5 four-direction direct (diagonals computed from the 25 weights), checked against OpenCV and the hand-checked values</mark>
+- [ ] <mark>Optimized scalar 5×5 four-direction (separable Gx and Gy, S and D, max form), with all six raw gradients matched to the direct version before clamping</mark>
+- [ ] <mark>AVX2 Gx and Gy for the 5×5 operator, matched to the direct version's Gx and Gy before clamping</mark>
 
 ## Presentation pitch of the proposed project
 [Watch the project proposal video](https://drive.google.com/file/d/1-72TuUAJVy37nJjmVDsZhd3dUHP6azdz/view?usp=sharing)
