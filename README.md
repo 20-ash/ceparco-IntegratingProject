@@ -19,10 +19,10 @@ The Sobel operator is one of the most popular edge detection operators, with app
  
 ### Mid-project milestone (Week 10)
  
-- [ ] Read and write PNG images in C (stb_image and stb_image_write)
-- [ ] <mark>Scalar 3×3, 5×5 two-direction and 5×5 four-direction direct (diagonals computed from the 25 weights), checked against OpenCV and the hand-checked values</mark>
-- [ ] <mark>Optimized scalar 5×5 four-direction (separable Gx and Gy, S and D, max form), with all six raw gradients matched to the direct version before clamping</mark>
-- [ ] <mark>AVX2 Gx and Gy for the 5×5 operator, matched to the direct version's Gx and Gy before clamping</mark>
+- [x] Read and write PNG images in C (stb_image and stb_image_write)
+- [x] <mark>Scalar 3×3, 5×5 two-direction and 5×5 four-direction direct (diagonals computed from the 25 weights), checked against OpenCV and the hand-checked values</mark>
+- [x] <mark>Optimized scalar 5×5 four-direction (separable Gx and Gy, S and D, max form), with all six raw gradients matched to the direct version before clamping</mark>
+- [x] <mark>AVX2 Gx and Gy for the 5×5 operator, matched to the direct version's Gx and Gy before clamping</mark>
 
 ## Presentation pitch of the proposed project
 [Watch the project proposal video](https://drive.google.com/file/d/1-72TuUAJVy37nJjmVDsZhd3dUHP6azdz/view?usp=sharing)
