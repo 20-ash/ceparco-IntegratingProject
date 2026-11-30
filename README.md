@@ -12,6 +12,13 @@ The Sobel operator is one of the most popular edge detection operators, with app
 
 <mark>This project implements the four-direction 5×5 Sobel operator in three versions: a direct scalar C version, an optimized scalar C version and an AVX2 version. The AVX2 version is written in x86-64 assembly using SIMD instructions, which need no specialized hardware. The direct version computes every filter directly from its weights and is the golden reference for error checking. The optimized scalar and AVX2 versions use the separable form for the horizontal and vertical filters and the sum-difference transformation of [1] for the diagonal filters. Through data-level parallelism, the group aims to achieve speedup over the optimized scalar version (the SIMD speedup, same algorithm) and over the direct version (the total speedup). The group will also compare the 3×3 two-direction, 5×5 two-direction and 5×5 four-direction operators in scalar C. The optimized scalar and AVX2 versions are each checked against the direct version gradient by gradient, before any absolute value or sum, and the direct version is checked against hand-worked values and OpenCV.</mark> Execution time and speedup are measured at 512×512, 1024×1024 and 2048×2048.
 
+### Final submission (Week 13)
+ 
+- [ ] <mark>AVX2 S and D with the sum-difference transformation, with Gd and Gdt recovered in the test build, and all six raw gradients matched to the direct version before clamping</mark>
+- [ ] <mark>AVX2 combined 5×5 four-direction output, matched to the direct version byte for byte, after the gradient checks pass</mark>
+- [ ] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
+- [ ] Write up the results and what limited the speedup
+
 ## Milestone #2
 
 [Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)
