@@ -24,6 +24,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (direct) |  8.425ms |  |
 | 5×5 four-direction (optimized) | 2.232ms |  |
 | AVX2 | 1.105ms |  |  | 
+
 | 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 1.56ms | 1 |
@@ -31,6 +32,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (direct) | 12.758ms |  |
 | 5×5 four-direction (optimized) | 3.828ms |  |
 | AVX2 | 1.267ms |  |  |
+
 | 512x512 3 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 2.778ms | 1 |
@@ -39,11 +41,11 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (optimized) | 2.923ms |  |
 | AVX2 | 1.130ms |  |  |
 
-| 512x512 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
+| 512x512 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2 |
 | --- | --- | --- | --- | --- | --- |
-|![input](results/input_1.png)|![5x5](results/sobel3x3_1.png)|![5x54dir](results/sobel5x5_1.png)|![5x54diropt](results/sobel5x54diropt_1.png)|![avx](results/sobelavx_1.png)|
-|![input](results/input_2.png)|![5x5](results/sobel3x3_2.png)|![5x54dir](results/sobel5x5_2.png)|![5x54diropt](results/sobel5x54diropt_2.png)|![avx](results/sobelavx_2.png)|
-|![input](results/input_3.png)|![5x5](results/sobel3x3_3.png)|![5x54dir](results/sobel5x5_3.png)|![5x54diropt](results/sobel5x54diropt_3.png)|![avx](results/sobelavx_3.png)|
+|![input 1](results/input_1.png)|![3x3](results/sobel3x3_1.png)|![5x5 2-dir](results/sobel5x5_1.png)|![5x5 4-dir direct](results/sobel5x54dir_1.png)|![5x5 4-dir optimized](results/sobel5x54diropt_1.png) | ![AVX2](results/sobelavx_1.png) |
+| ![input 2](results/input_2.png) | ![3x3](results/sobel3x3_2.png) | ![5x5 2-dir](results/sobel5x5_2.png) | ![5x5 4-dir direct](results/sobel5x54dir_2.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_2.png) | ![AVX2](results/sobelavx_2.png) |
+| ![input 3](results/input_3.png) | ![3x3](results/sobel3x3_3.png) | ![5x5 2-dir](results/sobel5x5_3.png) | ![5x5 4-dir direct](results/sobel5x54dir_3.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_3.png) | ![AVX2](results/sobelavx_3.png) |
 
 | 1024x1024 1 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
