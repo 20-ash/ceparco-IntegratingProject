@@ -16,40 +16,91 @@ The Sobel operator is one of the most popular edge detection operators, with app
 - [x] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
 - [x] Write up the results and what limited the speedup
 
-| Image 1 | Average time (ms) | Time relative to 3×3 two-direction |
+
+| 512x512 1 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 5.966ms | 1 |
-| 5×5 two-direction | 13.843ms  |  |
-| 5×5 four-direction (direct) | 23.649ms |  |
-| AVX2 | 3.305ms |  |  |
-
-| Original 1 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | AVX2
-| --- | --- | --- | --- | --- |
-|![input](results/input_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel5x5_1.png)|![3x3](results/sobel5x54dir_1.png)|![3x3](results/sobelavx_1.png)|
-
-| Image 2 | Average time (ms) | Time relative to 3×3 two-direction |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+| 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 4.347ms | 1 |
-| 5×5 two-direction | 13.966ms  |  |
-| 5×5 four-direction (direct) | 23.073ms |  |
-| AVX2 | 3.496 |  |  |
-
-
-| Original 2 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | AVX2
-| --- | --- | --- | --- | --- |
-|![input](results/input_2.png)|![3x3](results/sobel3x3_2.png)|![3x3](results/sobel5x5_2.png)|![3x3](results/sobel5x54dir_2.png)|![3x3](results/sobelavx_2.png)|
-
-| Image 3 | Average time (ms) | Time relative to 3×3 two-direction |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+| 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 0.538ms | 1 |
-| 5×5 two-direction | 1.764ms  |  |
-| 5×5 four-direction (direct) | 2.267ms |  |
-| AVX2 | 0.287ms |  |  |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
 
-| Original 3 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | AVX2
-| --- | --- | --- | --- | --- |
-|![input](results/input_3.png)|![3x3](results/sobel3x3_3.png)|![3x3](results/sobel5x5_3.png)|![3x3](results/sobel5x54dir_3.png)|![3x3](results/sobelavx_3.png)|
 
+| 512x512 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
+| --- | --- | --- | --- | --- | --- |
+|![input](results/input_1.png)|![5x5](results/sobel3x3_1.png)|![5x54dir](results/sobel5x5_1.png)|![5x54diropt](results/sobel5x54diropt_1.png)|![avx](results/sobelavx_1.png)|
+|![input](results/input_2.png)|![5x5](results/sobel3x3_2.png)|![5x54dir](results/sobel5x5_2.png)|![5x54diropt](results/sobel5x54diropt_2.png)|![avx](results/sobelavx_2.png)|
+|![input](results/input_3.png)|![5x5](results/sobel3x3_3.png)|![5x54dir](results/sobel5x5_3.png)|![5x54diropt](results/sobel5x54diropt_3.png)|![avx](results/sobelavx_3.png)|
+
+| 1024x1024 1 | Average time (ms) | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+**| 1024x1024 2 | Average time (ms) | Time relative to 3×3 two-direction |**
+| --- | --- | --- |
+| 3×3 two-direction | 7.774ms | 1 |
+| 5×5 two-direction | 21.909ms  |  |
+| 5×5 four-direction (direct) | 35.497ms |  |
+| 5×5 four-direction (optimized) | 11.333ms |  |
+| AVX2 | 4.767 ms |  |  |
+**| 1024x1024 3 | Average time (ms) | Time relative to 3×3 two-direction |**
+| --- | --- | --- |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+
+| 1024x1024 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
+| --- | --- | --- | --- | --- | --- |
+|![input](results/input_4.png)|![5x5](results/sobel3x3_4.png)|![5x54dir](results/sobel5x5_4.png)|![5x54diropt](results/sobel5x54diropt_4.png)|![avx](results/sobelavx_4.png)|
+|![input](results/input_5.png)|![5x5](results/sobel3x3_5.png)|![5x54dir](results/sobel5x5_5.png)|![5x54diropt](results/sobel5x54diropt_5.png)|![avx](results/sobelavx_5.png)|
+|![input](results/input_6.png)|![5x5](results/sobel3x3_6.png)|![5x54dir](results/sobel5x5_6.png)|![5x54diropt](results/sobel5x54diropt_6.png)|![avx](results/sobelavx_6.png)|
+
+| 2048x2048 1 | Average time (ms) | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+**| 2048x2048 2 | Average time (ms) | Time relative to 3×3 two-direction |**
+| --- | --- | --- |
+| 3×3 two-direction | 7.774ms | 1 |
+| 5×5 two-direction | 21.909ms  |  |
+| 5×5 four-direction (direct) | 35.497ms |  |
+| 5×5 four-direction (optimized) | 11.333ms |  |
+| AVX2 | 4.767 ms |  |  |
+**| 2048x2048 3 | Average time (ms) | Time relative to 3×3 two-direction |**
+| --- | --- | --- |
+| 3×3 two-direction | 6.745ms | 1 |
+| 5×5 two-direction | 21.617ms  |  |
+| 5×5 four-direction (direct) | 31.859ms |  |
+| 5×5 four-direction (optimized) | 10.335ms |  |
+| AVX2 | 4.335ms |  |  |
+
+| 2048x2048 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
+| --- | --- | --- | --- | --- | --- |
+|![input](results/input_7.png)|![5x5](results/sobel3x3_7.png)|![5x54dir](results/sobel5x5_7.png)|![5x54diropt](results/sobel5x54diropt_7.png)|![avx](results/sobelavx_7.png)|
+|![input](results/input_8.png)|![5x5](results/sobel3x3_8.png)|![5x54dir](results/sobel5x5_8.png)|![5x54diropt](results/sobel5x54diropt_8.png)|![avx](results/sobelavx_8.png)|
+|![input](results/input_9.png)|![5x5](results/sobel3x3_9.png)|![5x54dir](results/sobel5x5_9.png)|![5x54diropt](results/sobel5x54diropt_9.png)|![avx](results/sobelavx_9.png)|
 ## Milestone #2
 
 [Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)
