@@ -17,7 +17,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 - [x] Write up the results and what limited the speedup
 
 
-| 512x512 1 | Average time (ms) | Time relative to 3×3 two-direction |
+| 512x512 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 1.426ms | 1 |
 | 5×5 two-direction | 5.612ms  |  |
@@ -25,7 +25,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (optimized) | 2.232ms |  |
 | AVX2 | 1.105ms |  |  | 
 
-| 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
+| 512x512 2 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 1.56ms | 1 |
 | 5×5 two-direction | 5.486ms  |  |
@@ -33,7 +33,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (optimized) | 3.828ms |  |
 | AVX2 | 1.267ms |  |  |
 
-| 512x512 3 | Average time (ms) | Time relative to 3×3 two-direction |
+| 512x512 3 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 2.778ms | 1 |
 | 5×5 two-direction | 5.343ms  |  |
@@ -47,7 +47,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | ![input 2](results/input_2.png) | ![3x3](results/sobel3x3_2.png) | ![5x5 2-dir](results/sobel5x5_2.png) | ![5x5 4-dir direct](results/sobel5x54dir_2.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_2.png) | ![AVX2](results/sobelavx_2.png) |
 | ![input 3](results/input_3.png) | ![3x3](results/sobel3x3_3.png) | ![5x5 2-dir](results/sobel5x5_3.png) | ![5x5 4-dir direct](results/sobel5x54dir_3.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_3.png) | ![AVX2](results/sobelavx_3.png) |
 
-| 1024x1024 1 | Average time (ms) | Time relative to 3×3 two-direction |
+| 1024x1024 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 6.745ms | 1 |
 | 5×5 two-direction | 21.617ms  |  |
@@ -55,7 +55,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (optimized) | 10.335ms |  |
 | AVX2 | 4.335ms |  |  |
 
-| 1024x1024 2 | Average time (ms) | Time relative to 3×3 two-direction |
+| 1024x1024 2 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 7.774ms | 1 |
 | 5×5 two-direction | 21.909ms  |  |
@@ -63,7 +63,7 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (optimized) | 11.333ms |  |
 | AVX2 | 4.767 ms |  |  |
 
-| 1024x1024 3 | Average time (ms) | Time relative to 3×3 two-direction |
+| 1024x1024 3 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 6.026ms | 1 |
 | 5×5 two-direction | 19.902ms  |  |
@@ -77,35 +77,35 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | ![input 5](results/input_5.png) | ![3x3](results/sobel3x3_5.png) | ![5x5 2-dir](results/sobel5x5_5.png) | ![5x5 4-dir direct](results/sobel5x54dir_5.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_5.png) | ![AVX2](results/sobelavx_5.png) |
 | ![input 6](results/input_6.png) | ![3x3](results/sobel3x3_6.png) | ![5x5 2-dir](results/sobel5x5_6.png) | ![5x5 4-dir direct](results/sobel5x54dir_6.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_6.png) | ![AVX2](results/sobelavx_6.png) |
 
-| 2048x2048 1 | Average time (ms) | Time relative to 3×3 two-direction |
+| 2048x2048 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
+| 3×3 two-direction | 32.980ms | 1 |
+| 5×5 two-direction | 94.365ms  |  |
+| 5×5 four-direction (direct) | 109.721ms |  |
+| 5×5 four-direction (optimized) | 49.902ms |  |
+| AVX2 | 18.845ms |  |  |
 
-**| 2048x2048 2 | Average time (ms) | Time relative to 3×3 two-direction |**
+**| 2048x2048 2 | Average time | Time relative to 3×3 two-direction |**
 | --- | --- | --- |
-| 3×3 two-direction | 7.774ms | 1 |
-| 5×5 two-direction | 21.909ms  |  |
-| 5×5 four-direction (direct) | 35.497ms |  |
-| 5×5 four-direction (optimized) | 11.333ms |  |
-| AVX2 | 4.767 ms |  |  |
+| 3×3 two-direction | 23.048ms | 1 |
+| 5×5 two-direction | 78.359ms  |  |
+| 5×5 four-direction (direct) | 125.445ms |  |
+| 5×5 four-direction (optimized) | 67.461ms |  |
+| AVX2 | 16.753ms |  |  |
 
-**| 2048x2048 3 | Average time (ms) | Time relative to 3×3 two-direction |**
+**| 2048x2048 3 | Average time | Time relative to 3×3 two-direction |**
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
+| 3×3 two-direction | 22.052ms | 1 |
+| 5×5 two-direction | 73.374ms  |  |
+| 5×5 four-direction (direct) | 109.313ms |  |
+| 5×5 four-direction (optimized) | 41.069ms |  |
+| AVX2 | 15.985ms |  |  |
 
 | 2048x2048 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2 |
 | --- | --- | --- | --- | --- | --- |
-|![input 4](results/input_4.png)|![3x3](results/sobel3x3_4.png)|![5x5 2-dir](results/sobel5x5_4.png)|![5x5 4-dir direct](results/sobel5x54dir_4.png)|![5x5 4-dir optimized](results/sobel5x54diropt_4.png) | ![AVX2](results/sobelavx_4.png) |
-| ![input 5](results/input_5.png) | ![3x3](results/sobel3x3_5.png) | ![5x5 2-dir](results/sobel5x5_5.png) | ![5x5 4-dir direct](results/sobel5x54dir_5.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_5.png) | ![AVX2](results/sobelavx_5.png) |
-| ![input 6](results/input_6.png) | ![3x3](results/sobel3x3_6.png) | ![5x5 2-dir](results/sobel5x5_6.png) | ![5x5 4-dir direct](results/sobel5x54dir_6.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_6.png) | ![AVX2](results/sobelavx_6.png) |
+|![input 4](results/input_7.png)|![3x3](results/sobel3x3_7.png)|![5x5 2-dir](results/sobel5x5_7.png)|![5x5 4-dir direct](results/sobel5x54dir_7.png)|![5x5 4-dir optimized](results/sobel5x54diropt_7.png) | ![AVX2](results/sobelavx_7.png) |
+| ![input 5](results/input_8.png) | ![3x3](results/sobel3x3_8.png) | ![5x5 2-dir](results/sobel5x5_8.png) | ![5x5 4-dir direct](results/sobel5x54dir_8.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_8.png) | ![AVX2](results/sobelavx_8.png) |
+| ![input 6](results/input_9.png) | ![3x3](results/sobel3x3_9.png) | ![5x5 2-dir](results/sobel5x5_9.png) | ![5x5 4-dir direct](results/sobel5x54dir_9.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_9.png) | ![AVX2](results/sobelavx_9.png) |
 
 ## Milestone #2
 
