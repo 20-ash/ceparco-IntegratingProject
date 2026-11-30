@@ -23,11 +23,6 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 ## Final Report
 
-### Checklist
-
-- [x] Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD
-- [x] Write up the results and what limited the speedup
-
 #### Design methodology
 
 The project was built outward from a reference that is known to be right, in five versions:
@@ -149,7 +144,12 @@ Average time of each version on the same image, processing only (loading and sav
 | ![input 9](results/input_9.png) | ![3x3](results/sobel3x3_9.png) | ![5x5 2-dir](results/sobel5x5_9.png) | ![5x5 4-dir direct](results/sobel5x54dir_9.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_9.png) | ![AVX2](results/sobelavx_9.png) |
 
 ---
+### Third Milestone (Week 13) 
 
+- [x] Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD
+- [x] Write up the results and what limited the speedup
+
+---
 ## Part 2: Mid-Project Milestone (Week 10)
 
 ### Presentation
