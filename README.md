@@ -24,12 +24,6 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 3×3 two-direction |  | 1 |
 | 5×5 two-direction |  |  |
 | <mark>5×5 four-direction (direct)</mark> |  |  |
- 
-5×5 four-direction operator:
- 
-| <mark>Version</mark> | <mark>Time (ms)</mark> | <mark>Speedup over direct</mark> | <mark>Speedup over optimized scalar</mark> |
-| --- | --- | --- | --- |
-| <mark>Direct scalar C</mark> |  | <mark>1</mark> | <mark>-</mark> |
 | <mark>AVX2</mark> |  |  |  |
 
 ## Milestone #2
