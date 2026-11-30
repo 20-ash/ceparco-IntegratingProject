@@ -1,9 +1,3 @@
-/*
- * sobel5x5_4dir_direct.c - Version 3: 5x5 four-direction Sobel, direct reference (scalar C)
- *      G = min(255, |Gx| + |Gy| + |Gd| + |Gdt|)
- *
- * Border (2 pixels) is written as 0.
- */
 #include <stdlib.h>
 #include "sobel.h"
 

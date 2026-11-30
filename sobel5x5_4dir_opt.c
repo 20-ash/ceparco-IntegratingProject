@@ -1,38 +1,13 @@
-/*
- * sobel5x5_4dir_opt.c - Version 4: 5x5 four-direction Sobel, optimized scalar C
- *
- * Same algorithm, buffers and border rule as sobel5x5_4dir_avx2.asm, one
- * pixel at a time, so AVX2 is timed against this version and the speedup shows only
- * the gain from SIMD. It uses the transformations from the README:
- *
- *   Gx, Gy  separable:  Gx = [1 4 6 4 1]^T  x [-1 -2 0 2 1]     (smooth down, difference across)
- *                       Gy = [-1 -2 0 2 1]^T x [ 1  4 6 4 1]
- *   S, D    sum-difference of the diagonals:  S = Gd + Gdt,  D = Gd - Gdt
- *                       S(y) = A(y-2) + B(y-1) - B(y+1) - A(y+2)          (A, B filter rows)
- *                       D(x) = V0(x-2) + V1(x-1) - V1(x+1) - V0(x+2)      (V0, V1 filter columns)
- *   combine, no halving:  |Gd| + |Gdt| = max(|S|, |D|)
- *
- *       G = min(255, |Gx| + |Gy| + max(|S|, |D|))
- *
- * Row buffers (all int16), width = w:
- *   hx, hy, A, B : horizontal pass of one input row, kept for 5 rows in a ring
- *                  (each input row is filtered once and reused by 5 output rows)
- *   V0, V1       : vertical pass of the 5 input rows around the current output row
- *
- * scratch must hold sobel5x5_scratch_size(width) bytes (22 rows of int16 are used).
- * Border (2 pixels) is written as 0.
- */
 #include <stdlib.h>
 #include "sobel.h"
 
- /* Horizontal pass of one input row for columns 2 .. w-3. */
-static void hpass(const uint8_t* in, int w,
-    int16_t* hx, int16_t* hy, int16_t* A, int16_t* B)
+ // Horizontal pass of one input row for columns 2 .. w-3.
+static void hpass(const uint8_t* in, int w, int16_t* hx, int16_t* hy, int16_t* A, int16_t* B)
 {
     for (int x = 2; x < w - 2; x++) {
         int p0 = in[x - 2], p1 = in[x - 1], p2 = in[x], p3 = in[x + 1], p4 = in[x + 2];
-        int e = p0 + p4;            /* outer pair  */
-        int f = p1 + p3;            /* inner pair  */
+        int e = p0 + p4; //outer pair
+        int f = p1 + p3; //inner pair
 
         hx[x] = (int16_t)((p4 - p0) + 2 * (p3 - p1));           /* -1 -2  0  2  1 */
         hy[x] = (int16_t)(e + 4 * f + 6 * p2);                  /*  1  4  6  4  1 */
@@ -41,19 +16,18 @@ static void hpass(const uint8_t* in, int w,
     }
 }
 
-void sobel5x5_4dir_opt(const uint8_t* src, uint8_t* dst, int width, int height,
-    int16_t* scratch)
+void sobel5x5_4dir_opt(const uint8_t* src, uint8_t* dst, int width, int height, int16_t* scratch)
 {
     sobel_zero_border(dst, width, height, 2);
     if (width <= 4 || height <= 4)
-        return;                                   /* no interior: everything is border */
+        return; //no interior: everything is border
 
     const int w = width;
-    int16_t* hx = scratch;                        /* 5 rows each */
+    int16_t* hx = scratch; //5 rows each
     int16_t* hy = hx + 5 * (size_t)w;
     int16_t* A = hy + 5 * (size_t)w;
     int16_t* B = A + 5 * (size_t)w;
-    int16_t* V0 = B + 5 * (size_t)w;             /* 1 row each  */
+    int16_t* V0 = B + 5 * (size_t)w; //1 row each
     int16_t* V1 = V0 + w;
 
     /* Prefill the ring with input rows 0..3 (row r lives in slot r % 5). */

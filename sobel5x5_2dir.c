@@ -1,13 +1,3 @@
-/*
- * sobel5x5_2dir.c - Version 2: 5x5 two-direction Sobel, scalar C
- *
- * Gx and Gy are computed from their 25 weights exactly as printed in the README
- * (Chang et al. [1]):
- *
- *      G = min(255, |Gx| + |Gy|)
- *
- * Border (2 pixels) is written as 0.
- */
 #include <stdlib.h>
 #include "sobel.h"
 

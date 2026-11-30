@@ -1,14 +1,3 @@
-/*
- * sobel3x3_2dir.c - Version 1: 3x3 two-direction Sobel, scalar C
- *
- * Every output pixel is computed from the nine kernel weights exactly as printed
- * in the README, with no algebraic shortcuts:
- *
- *      Gx = [-1 0 1; -2 0 2; -1 0 1] * I        Gy = [-1 -2 -1; 0 0 0; 1 2 1] * I
- *      G  = min(255, |Gx| + |Gy|)
- *
- * Border (1 pixel) is written as 0.
- */
 #include <stdlib.h>
 #include "sobel.h"
 
