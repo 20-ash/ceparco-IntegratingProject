@@ -578,3 +578,5 @@ The group used Claude AI, by Anthropic during the proposal stage for the followi
 [6] Intel, "Intel Intrinsics Guide." https://www.intel.com/content/www/us/en/docs/intrinsics-guide/index.html (accessed Oct. 2026).
  
 [7] S. Barrett, "stb_image and stb_image_write," GitHub repository. https://github.com/nothings/stb (accessed Oct. 2026).
+
+[8] USC Signal and Image Processing Institute, "USC-SIPI image database." https://sipi.usc.edu/database/database.php (accessed Dec. 1, 2026).
