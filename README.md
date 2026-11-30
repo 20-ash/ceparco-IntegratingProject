@@ -202,6 +202,10 @@ The program exits with code 0 when every check passes and 2 when any fails.
 | --- | --- | --- |
 |![512](execution_images/512_exe.png)|![1024](execution_images/1024_exe.png)|![2048](execution_images/2048_exe.png)|
 
+| Self-test (`sobel.exe --selftest`) | OpenCV check (`opencv_check.py --all`) |
+| --- | --- |
+|![self-test](execution_images/selftest.png)|![OpenCV check](execution_images/opencv_check.png)|
+
 ---
 ### Third Milestone (Week 13) 
 
