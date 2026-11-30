@@ -33,7 +33,7 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 #### Testing methodology
 
 - **Exact comparison against the direct version.** Everything is integer arithmetic, so no tolerance is needed. `main.c` compares the optimized C and AVX2 output images with the direct output pixel by pixel, prints the number of differing pixels and the largest difference, and ends with `ALL OK` only if both match.
-- **Gradients before clamping.** Capping at 255 can hide errors, because a gradient of 300 and one of 3000 both become 255. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist above).
+- **Gradients before clamping.** Capping at 255 can hide errors, because a gradient of 300 and one of 3000 both become 255. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist below).
 - **Results.** On all 9 test images (512×512, 1024×1024, 2048×2048), every plane and every final pixel of the optimized and AVX2 versions match the direct version. `--selftest` passes the 8×8 hand-checked values (3×3 pixel (2,2) = 6; 5×5 two-direction pixel (3,3) = 30 / 8 = 3; 5×5 four-direction pixel (3,3): Gx = 15, Gy = 15, Gd = 20, Gdt = 0, S = 20, D = 20, sum = 50, G = 50 / 16 = 3) and all 21 awkward sizes. The 3×3, 5×5 two-direction (÷8) and 5×5 four-direction (÷16) outputs match OpenCV 4.7, with the same scaling, on every interior pixel of all 9 images.
 
 #### "Aha" moments
