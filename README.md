@@ -19,6 +19,19 @@ The Sobel operator is one of the most popular edge detection operators, with app
 - [ ] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
 - [ ] Write up the results and what limited the speedup
 
+| Operator | Scalar time (ms) | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction |  | 1 |
+| 5×5 two-direction |  |  |
+| <mark>5×5 four-direction (direct)</mark> |  |  |
+ 
+5×5 four-direction operator:
+ 
+| <mark>Version</mark> | <mark>Time (ms)</mark> | <mark>Speedup over direct</mark> | <mark>Speedup over optimized scalar</mark> |
+| --- | --- | --- | --- |
+| <mark>Direct scalar C</mark> |  | <mark>1</mark> | <mark>-</mark> |
+| <mark>AVX2</mark> |  |  |  |
+
 ## Milestone #2
 
 [Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)
