@@ -32,25 +32,26 @@ The Sobel operator is one of the most popular edge detection operators, with app
 
 | Image 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 5.966ms | 1 |
-| 5×5 two-direction | 13.843ms  |  |
-| 5×5 four-direction (direct) | 23.649ms |  |
-| AVX2 | 3.305ms |  |  |
+| 3×3 two-direction | 4.347ms | 1 |
+| 5×5 two-direction | 13.966ms  |  |
+| 5×5 four-direction (direct) | 23.073ms |  |
+| AVX2 | 3.496 |  |  |
+
 
 | Original 2 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | AVX2
 | --- | --- | --- | --- | --- |
-|![input](results/input_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|
+|![input](results/input_2.png)|![3x3](results/sobel3x3_2.png)|![3x3](results/sobel5x5_2.png)|![3x3](results/sobel5x54dir_2.png)|![3x3](results/sobelavx_2.png)|
 
 | Image 3 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 5.966ms | 1 |
-| 5×5 two-direction | 13.843ms  |  |
-| 5×5 four-direction (direct) | 23.649ms |  |
-| AVX2 | 3.305ms |  |  |
+| 3×3 two-direction | 0.538ms | 1 |
+| 5×5 two-direction | 1.764ms  |  |
+| 5×5 four-direction (direct) | 2.267ms |  |
+| AVX2 | 0.287ms |  |  |
 
 | Original 3 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | AVX2
 | --- | --- | --- | --- | --- |
-|![input](results/input_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|![3x3](results/sobel3x3_1.png)|
+|![input](results/input_3.png)|![3x3](results/sobel3x3_3.png)|![3x3](results/sobel5x5_3.png)|![3x3](results/sobel5x54dir_3.png)|![3x3](results/sobelavx_3.png)|
 
 ## Milestone #2
 
