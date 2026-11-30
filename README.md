@@ -25,8 +25,6 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 #### Design methodology
 
-The project was built outward from a reference that is known to be right, in five versions:
-
 1. **3×3 and 5×5 two-direction (C).** The baselines, written from the kernel weights.
 2. **5×5 four-direction, direct (C).** Computes Gx, Gy, Gd and Gdt from their 25 weights exactly as printed in Chang et al. [1], with no transformations. Because it does not depend on our derivation, it is the reference every other version is checked against.
 3. **5×5 four-direction, optimized (C).** Gx and Gy are computed as separable filters, the diagonals through the sum and difference filters S and D, and the result is combined as max(|S|, |D|). Each input row is filtered once into a ring of five row buffers and reused by five output rows.
