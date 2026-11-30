@@ -23,6 +23,7 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 ## Final Report
 
+[Final Report Presentation](https://drive.google.com/drive/folders/1Iiz6WbS_mbMnRbnDQIrrQrcuqdFF2XP0?usp=sharing)
 #### Design methodology
 
 1. **3×3 and 5×5 two-direction (C).** The baselines, written from the kernel weights.
