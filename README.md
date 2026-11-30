@@ -518,9 +518,9 @@ The 5×5 weights also fit in `int16`. The largest single gradient is 12240 (48 �
 | S, vertical pass | `vpaddw`, `vpsubw` over four row-buffer reads | S(y) = A(y−2) + B(y−1) − B(y+1) − A(y+2). The middle row is skipped |
 | D, vertical pass on each input row (V0 and V1) | five row loads, `vpaddw` of the symmetric pairs, `vpmullw` with broadcast constants (or shift-add) | D is the transpose of S, so the same weights are applied down the rows first. V0 and V1 are stored as `int16` row buffers |
 | D, horizontal pass | four unaligned loads of V0 at x−2, x+2 and V1 at x−1, x+1, then `vpsubw`, `vpaddw` | D(x) = V0(x−2) − V0(x+2) + V1(x−1) − V1(x+1). The middle column is skipped |
-| Absolute value | `vpabsw` on Gx, Gy, S and D | Gives \(|G_x|\), |Gy|, |S| and |D| |
-| Diagonal term | `vpmaxsw` of |S| and |D| | |Gd| + |Gdt| = max(|S|, |D|), so no halving is needed. Both inputs are non-negative and at most 17850, so a signed maximum is safe |
-| Sum | `vpaddw` | |Gx| + |Gy| + the diagonal term, kept as `uint16` |
+| Absolute value | `vpabsw` on Gx, Gy, S and D | Gives \|Gx\|, \|Gy\|, \|S\| and \|D\| |
+| Diagonal term | `vpmaxsw` of \|S\| and \|D\| | \|Gd\| + \|Gdt\| = max(\|S\|, \|D\|), so no halving is needed. Both inputs are non-negative and at most 17850, so a signed maximum is safe |
+| Sum | `vpaddw` | \|Gx\| + \|Gy\| + the diagonal term, kept as `uint16` |
 | Clamp to 255 and narrow | `vpminuw` with 255, then `vpackuswb` | Clamp first, because `vpackuswb` reads its input as signed and a sum above 32767 would become 0 |
 | Restore pixel order | `vpermq` | Same reason as in the 3×3 table |
 | <mark>Test build only: store raw gradients, recover Gd and Gdt</mark> | <mark>store Gx, Gy, S and D as `int16` before the absolute value; `vpaddw`, `vpsubw`, then `vpsraw` by 1</mark> | <mark>(S + D) / 2 and (S − D) / 2 are exact because S and D are even. The stored buffers are compared with the direct version before any clamping (see Verification). The timed build skips this</mark> |
