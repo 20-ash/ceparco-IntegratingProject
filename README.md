@@ -51,6 +51,8 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 Average time of each version on the same image, processing only (loading and saving the image are not timed). "Time relative to 3×3 two-direction" is that version's average time divided by the 3×3 two-direction time in the same table.
 
+The speedup columns compare only the three versions of the 5×5 four-direction operator (direct, optimized and AVX2), which compute the same output. The 3×3 and 5×5 two-direction operators compute different outputs, so their speedup cells are marked "-". Before the clamp to 255, the 5×5 two-direction sum is divided by 8 and the 5×5 four-direction sum by 16 (one shift each); the 3×3 two-direction output is not scaled (see "Aha" moment 4).
+
 #### 512×512
 
 | 512x512 1 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
