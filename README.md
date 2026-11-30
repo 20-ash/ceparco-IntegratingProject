@@ -19,26 +19,25 @@ The Sobel operator is one of the most popular edge detection operators, with app
 
 | 512x512 1 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
+| 3×3 two-direction | 1.426ms | 1 |
+| 5×5 two-direction | 5.612ms  |  |
+| 5×5 four-direction (direct) |  8.425ms |  |
+| 5×5 four-direction (optimized) | 2.232ms |  |
+| AVX2 | 1.105ms |  |  | 
 | 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
-| 512x512 2 | Average time (ms) | Time relative to 3×3 two-direction |
+| 3×3 two-direction | 1.56ms | 1 |
+| 5×5 two-direction | 5.486ms  |  |
+| 5×5 four-direction (direct) | 12.758ms |  |
+| 5×5 four-direction (optimized) | 3.828ms |  |
+| AVX2 | 1.267ms |  |  |
+| 512x512 3 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
-
+| 3×3 two-direction | 2.778ms | 1 |
+| 5×5 two-direction | 5.343ms  |  |
+| 5×5 four-direction (direct) | 8.088ms |  |
+| 5×5 four-direction (optimized) | 2.923ms |  |
+| AVX2 | 1.130ms |  |  |
 
 | 512x512 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
 | --- | --- | --- | --- | --- | --- |
@@ -53,20 +52,20 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | 5×5 four-direction (direct) | 31.859ms |  |
 | 5×5 four-direction (optimized) | 10.335ms |  |
 | AVX2 | 4.335ms |  |  |
-**| 1024x1024 2 | Average time (ms) | Time relative to 3×3 two-direction |**
+| 1024x1024 2 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 7.774ms | 1 |
 | 5×5 two-direction | 21.909ms  |  |
 | 5×5 four-direction (direct) | 35.497ms |  |
 | 5×5 four-direction (optimized) | 11.333ms |  |
 | AVX2 | 4.767 ms |  |  |
-**| 1024x1024 3 | Average time (ms) | Time relative to 3×3 two-direction |**
+| 1024x1024 3 | Average time (ms) | Time relative to 3×3 two-direction |
 | --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms  |  |
-| 5×5 four-direction (direct) | 31.859ms |  |
-| 5×5 four-direction (optimized) | 10.335ms |  |
-| AVX2 | 4.335ms |  |  |
+| 3×3 two-direction | 6.026ms | 1 |
+| 5×5 two-direction | 19.902ms  |  |
+| 5×5 four-direction (direct) | 33.815ms |  |
+| 5×5 four-direction (optimized) | 11.823ms |  |
+| AVX2 | 4.572ms |  |  |
 
 | 1024x1024 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2
 | --- | --- | --- | --- | --- | --- |
