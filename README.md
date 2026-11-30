@@ -107,6 +107,143 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | ![input 8](results/input_8.png) | ![3x3](results/sobel3x3_8.png) | ![5x5 2-dir](results/sobel5x5_8.png) | ![5x5 4-dir direct](results/sobel5x54dir_8.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_8.png) | ![AVX2](results/sobelavx_8.png) |
 | ![input 9](results/input_9.png) | ![3x3](results/sobel3x3_9.png) | ![5x5 2-dir](results/sobel5x5_9.png) | ![5x5 4-dir direct](results/sobel5x54dir_9.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_9.png) | ![AVX2](results/sobelavx_9.png) |
 
+### Temporary: new results 
+
+CPU: AMD Ryzen 7 5800H, plugged in. Build: `cl /O2`, NASM `-f win64`. 30 runs per version, average, kernel time only (no PNG I/O). Every image passed all gradient and image checks and the OpenCV check.
+
+| 512x512 1 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 0.645ms | 1 |
+| 5×5 two-direction | 2.248ms | 3.49× |
+| 5×5 four-direction (direct) | 3.468ms | 5.38× |
+| 5×5 four-direction (optimized) | 2.636ms | 4.09× |
+| AVX2 | 0.121ms | 0.19× |
+
+| 512x512 2 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 0.676ms | 1 |
+| 5×5 two-direction | 2.328ms | 3.44× |
+| 5×5 four-direction (direct) | 3.545ms | 5.24× |
+| 5×5 four-direction (optimized) | 2.505ms | 3.71× |
+| AVX2 | 0.116ms | 0.17× |
+
+| 512x512 3 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 0.647ms | 1 |
+| 5×5 two-direction | 2.165ms | 3.35× |
+| 5×5 four-direction (direct) | 3.292ms | 5.09× |
+| 5×5 four-direction (optimized) | 2.571ms | 3.97× |
+| AVX2 | 0.124ms | 0.19× |
+
+| 1024x1024 1 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 2.726ms | 1 |
+| 5×5 two-direction | 9.071ms | 3.33× |
+| 5×5 four-direction (direct) | 13.869ms | 5.09× |
+| 5×5 four-direction (optimized) | 10.461ms | 3.84× |
+| AVX2 | 0.616ms | 0.23× |
+
+| 1024x1024 2 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 2.589ms | 1 |
+| 5×5 two-direction | 8.595ms | 3.32× |
+| 5×5 four-direction (direct) | 13.132ms | 5.07× |
+| 5×5 four-direction (optimized) | 10.354ms | 4.00× |
+| AVX2 | 0.633ms | 0.24× |
+
+| 1024x1024 3 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 2.643ms | 1 |
+| 5×5 two-direction | 8.988ms | 3.40× |
+| 5×5 four-direction (direct) | 13.561ms | 5.13× |
+| 5×5 four-direction (optimized) | 10.419ms | 3.94× |
+| AVX2 | 0.621ms | 0.23× |
+
+| 2048x2048 1 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 10.333ms | 1 |
+| 5×5 two-direction | 35.224ms | 3.41× |
+| 5×5 four-direction (direct) | 55.087ms | 5.33× |
+| 5×5 four-direction (optimized) | 41.468ms | 4.01× |
+| AVX2 | 2.684ms | 0.26× |
+
+| 2048x2048 2 | Average time | Time relative to 3×3 two-direction |
+| --- | --- | --- |
+| 3×3 two-direction | 10.575ms | 1 |
+| 5×5 two-direction | 37.268ms | 3.52× |
+| 5×5 four-direction (direct) | 61.087ms | 5.78× |
+| 5×5 four-direction (optimized) | 43.102ms | 4.08× |
+| AVX2 | 2.952ms | 0.28× |
+
+Speedup of the 5×5 four-direction versions (mean over the images of each size):
+
+| Size | Direct (ms) | Optimized (ms) | AVX2 (ms) | Transformations (direct / opt) | SIMD (opt / AVX2) | Total (direct / AVX2) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 512x512 | 3.435 | 2.571 | 0.120 | 1.34× | 21.36× | 28.55× |
+| 1024x1024 | 13.521 | 10.411 | 0.623 | 1.30× | 16.70× | 21.69× |
+| 2048x2048 | 58.087 | 42.285 | 2.818 | 1.37× | 15.01× | 20.61× |
+
+Correctness (checked before timing; `bench.py` refuses to report times if any check fails):
+
+- On all 8 test images (512×512, 1024×1024, 2048×2048), every plane and every final pixel of the optimized and AVX2 versions match the direct version. `--selftest` passes the 8×8 hand-checked values (3×3 pixel (2,2) = 6; 5×5 two-direction pixel (3,3) = 30 / 8 = 3; 5×5 four-direction pixel (3,3): Gx = 15, Gy = 15, Gd = 20, Gdt = 0, S = 20, D = 20, sum = 50, G = 50 / 16 = 3) and all 21 awkward sizes. The 3×3, 5×5 two-direction (÷8) and 5×5 four-direction (÷16) outputs match OpenCV 4.7, with the same scaling, on every interior pixel of all 8 images.
+
+### What limited the speedup
+
+Per pixel, from the summary table above (time divided by the number of pixels):
+
+| Size | Direct (ns/pixel) | Optimized (ns/pixel) | AVX2 (ns/pixel) |
+| --- | --- | --- | --- |
+| 512x512 | 13.1 | 9.8 | 0.46 |
+| 1024x1024 | 12.9 | 9.9 | 0.59 |
+| 2048x2048 | 13.8 | 10.1 | 0.67 |
+
+The total speedup (direct / AVX2) is split into two parts: the transformations (direct / optimized scalar) and SIMD (optimized scalar / AVX2). The total is the two multiplied together.
+
+| Size | Transformations | SIMD | Total |
+| --- | --- | --- | --- |
+| 512x512 | 1.34× | 21.36× | 28.55× |
+| 1024x1024 | 1.30× | 16.70× | 21.69× |
+| 2048x2048 | 1.37× | 15.01× | 20.61× |
+
+- **The transformations gave only 1.30× to 1.37×.** The optimized version replaces the direct version's 100 multiply-adds per pixel (four 5×5 filters) with far fewer, but adds loads and stores in their place. For each output pixel it reads 13 values from the ring buffers (5 for Gx, 4 for Gy, 2 from A and 2 from B for S) and 4 from V0 and V1 for D, and for each input pixel it writes 4 ring values and 2 V values. In scalar code each of these is a separate load or store.
+- **SIMD works on 16 pixels at a time, not 32.** The input is 8-bit, but the gradients do not fit in 8 bits (the largest single gradient is 12240), so the AVX2 version works on 16 `int16` lanes per 256-bit register.
+- **The SIMD speedup goes down as the image gets bigger.** It is 21.4× at 512×512, 16.7× at 1024×1024 and 15.0× at 2048×2048. Per pixel, the optimized scalar version goes from 9.8 ns to 10.1 ns (3% more) from 512×512 to 2048×2048, while the AVX2 version goes from 0.46 ns to 0.67 ns (47% more).
+- **Everything runs on one core.** All versions are single-threaded, so the total speedup (about 21× to 29×) comes only from the transformations and SIMD. Splitting the image rows across the 8 cores of the CPU is the next step if more speed is needed, but it is outside the scope of this project.
+
+### Realizations
+
+AHA moments while implementing, compared with the plan in the sections below.
+
+- **Tail pixels (AVX2).** The plan was to finish the last partial block with the scalar loop. Instead, when the interior width is not a multiple of 16, the last vector block is moved left so it ends exactly at the last interior pixel (x = w − 3). It overlaps the previous block and recomputes a few pixels with the same values, so no scalar loop is needed. A scalar loop (from the 25 weights) is used only when the row is narrower than one block (width under 20).
+- **Buffers.** The row buffers for Gx, Gy, A, B, V0 and V1 are in one scratch block of `sobel5x5_scratch_size(width)` bytes that the caller passes to the optimized and AVX2 versions. In the optimized scalar version the ring rows are `width + 32` elements apart instead of `width`: with a power-of-two width such as 2048, rows exactly 4096 bytes apart all fall in the same L1 cache set, and the 13 ring rows read for each pixel would keep evicting each other, which is why the optimized version was slower than direct at 2048×2048 before this change.
+- **Output scaling.** Without scaling, most edge pixels of the 5×5 operators were clamped to 255 and the output images were mostly white. Before the clamp, the 5×5 two-direction sum is divided by 8 (`>> 3`) and the 5×5 four-direction sum by 16 (`>> 4`); the 3×3 two-direction output is not scaled. The direct, optimized and AVX2 versions of the four-direction operator all use the same shift (`vpsrlw` in AVX2), so they still match exactly. The gradient check compares the sum before the shift and the clamp.
+- **Optimized scalar is really scalar.** Every loop in `sobel5x5_4dir_opt.c` has `#pragma loop(no_vector)`, so the compiler cannot auto-vectorize it and the SIMD speedup compares scalar code with AVX2 code.
+- **Gradient test functions.** `sobel5x5_4dir_direct_grad`, `sobel5x5_4dir_opt_grad` and `sobel5x5_4dir_avx2_grad` write seven `int16` planes: Gx, Gy, S, D, Gd, Gdt and the sum before the clamp. The AVX2 test function is the same assembly emitted a second time from a NASM macro with the extra stores switched on (`%if`), so the timed function contains none of them. `main.c` compares all seven planes, then the final images, and prints the count and the first mismatch (x, y, expected, got) for each.
+
+#### Build and run
+
+Needs Visual Studio (C/C++ workload, for `cl`) and NASM on the PATH. Python with `opencv-python` and `numpy` is only needed for `opencv_check.py`.
+
+1. Open a command prompt with the 64-bit compiler: **x64 Native Tools Command Prompt for VS**, or a normal `cmd` window followed by
+   `call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"` (adjust the path to your Visual Studio version). Check with `cl`: it must say **for x64**.
+2. From a `build` folder inside the project:
+   ```
+   nasm -f win64 ..\sobel5x5_4dir_avx2.asm -o sobel_avx2.obj
+   cl /nologo /O2 /W3 ..\main.c ..\sobel3x3_2dir.c ..\sobel5x5_2dir.c ..\sobel5x5_4dir_direct.c ..\sobel5x5_4dir_opt.c sobel_avx2.obj /Fe:sobel.exe
+   ```
+   `/O2` is the Release optimization level; a Debug build makes every version several times slower. Add `/Qvec-report:2` to see the vectorizer report: every loop in `sobel5x5_4dir_opt.c` must say "not vectorized due to reason '1400'" (the `#pragma loop(no_vector)`).
+3. Run:
+
+| Command | What it does |
+| --- | --- |
+| `sobel.exe --selftest` | 8×8 hand-checked image (expected values from the worked example), then all six gradients, the sum before the clamp and the final image of the optimized and AVX2 versions against direct, on 21 awkward sizes (1×1, 3×3, 5×5, widths under 16 and not multiples of 16, ...) with random pixels, full range and low contrast |
+| `sobel.exe ..\results\input_2.png 30 2` | gradient checks and image checks on one image, saves the five outputs as `<version>_2.png`, times each version 30 times and prints the speedups |
+| `python ..\opencv_check.py ..\results\input_2.png . 2` | compares the saved 3×3, 5×5 and 5×5 four-direction outputs with OpenCV `Sobel` and `filter2D` on interior pixels (run the line above first) |
+| `python ..\opencv_check.py --all ..\results .` | the same for every `input_N.png` (needs `sobel.exe` run with each tag N) |
+| `python ..\bench.py ..\results 30` | runs every `input_N.png`, stops if any check fails, prints the timing tables in Markdown and writes them to `benchmarks.md` |
+
+The program exits with code 0 when every check passes and 2 when any fails.
+
 ## Milestone #2
 
 [Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)

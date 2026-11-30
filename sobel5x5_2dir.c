@@ -33,7 +33,7 @@ void sobel5x5_2dir(const uint8_t* src, uint8_t* dst, int width, int height)
                 }
             }
 
-            int g = abs(gx) + abs(gy);
+            int g = (abs(gx) + abs(gy)) >> SOBEL5_2DIR_SHIFT;
             dst[(size_t)y * (size_t)width + (size_t)x] = (uint8_t)(g > 255 ? 255 : g);
         }
     }

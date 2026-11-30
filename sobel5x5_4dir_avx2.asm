@@ -2,7 +2,9 @@ default rel
 bits 64
 
 global sobel5x5_4dir_avx2
+global sobel5x5_4dir_avx2_grad ; test build: also stores the raw gradients
 ; geometry of the vector part
+    OUT_SHIFT equ 4 ; output divided by 16 before the clamp (SOBEL5_4DIR_SHIFT in sobel.h)
     LANES equ 16 ; pixels (int16 lanes) per step
     LANE_SHIFT equ 4 ; log2(LANES)
     SLOT_BYTES equ 32 ; one vector of int16
@@ -28,7 +30,9 @@ global sobel5x5_4dir_avx2
     L_DSTP equ 80 ; address of dst row y
     L_S0 equ 88 ; ring slot of the OLDEST row (y-2)
     L_XMM equ 96 ; saved xmm6..xmm11 (6 * 16 bytes)
-    FRAME equ 200 ; 64 bytes + 8 bytes return address + 200 bytes = 272 = 16 * 17
+    L_GROW equ 192 ; gradient test only: address of row y in the Gx plane
+    L_GP equ 200 ; gradient test only: bytes per plane = w * h * 2
+    FRAME equ 216 ; 64 bytes + 8 bytes return address + 216 bytes = 288 = 16 * 18
 
 ; the 25 weights of Gx, Gy, Gd, Gdt for the scalar part (row-major, 4 bytes per tap)
 section .rdata align=16
@@ -59,9 +63,23 @@ sobel5_taps:
     db 2, 4, 4, 2 ; row 4, col 3
     db 1, 1, 6, 0 ; row 4, col 4
 
-section .text
-sobel5x5_4dir_avx2:
+;-----------------------------------------------------------------------------
+; The function body is a macro so it can be emitted twice:
+;   sobel5x5_4dir_avx2(src, dst, w, h, scratch)            timed version (%1 = 0)
+;   sobel5x5_4dir_avx2_grad(src, dst, w, h, scratch, g)    test version  (%1 = 1)
+; The test version also stores the raw int16 gradients, BEFORE the absolute value,
+; into 7 planes of w*h int16 each: g = [Gx | Gy | S | D | Gd | Gdt | Sum],
+; where Sum = |Gx| + |Gy| + max(|S|, |D|) before the clamp to 255 (as uint16).
+; Gd and Gdt are recovered as (S + D) / 2 and (S - D) / 2 (exact: S and D are even
+; ... S + D = 2 Gd). Only interior pixels are written; the caller zeroes the planes.
+; Everything inside %if %1 is assembled ONLY into the test version, so the timed
+; version is instruction-for-instruction the same as before.
+;-----------------------------------------------------------------------------
+%macro SOBEL_BODY 1
     mov rax, [rsp + 40] ; 5th argument (scratch)
+%if %1
+    mov r10, [rsp + 48] ; 6th argument (gradient planes)
+%endif
     push rbx ; rbx, rbp, rdi, rsi, r12-r15 are non-volatile (callee-saved) registers
     push rbp
     push rdi
@@ -77,6 +95,9 @@ sobel5x5_4dir_avx2:
     vmovdqu [rsp + L_XMM + 48], xmm9
     vmovdqu [rsp + L_XMM + 64], xmm10
     vmovdqu [rsp + L_XMM + 80], xmm11
+%if %1
+    mov [rsp + L_GROW], r10 ; plane base for now
+%endif
 
     mov r8d, r8d ; upper 32 bits become 0
     mov r9d, r9d
@@ -84,6 +105,15 @@ sobel5x5_4dir_avx2:
     mov [rsp + L_DST], rdx
     mov [rsp + L_W], r8
     mov [rsp + L_H], r9
+%if %1
+    mov r10, r8
+    imul r10, r9
+    add r10, r10
+    mov [rsp + L_GP], r10 ; bytes per plane
+    mov r10, [rsp + L_GROW]
+    lea r10, [r10 + r8*4] ; row 2 of the Gx plane (2 rows * w * 2 bytes)
+    mov [rsp + L_GROW], r10
+%endif
     cmp r8, 5
     jb .all_zero
     cmp r9, 5
@@ -244,6 +274,12 @@ sobel5x5_4dir_avx2:
     vpaddw ymm2, ymm2, ymm2 ; 2 hx2
     vpaddw ymm3, ymm3, ymm2 ; 6 hx2
     vpaddw ymm0, ymm0, ymm3 ; Gx
+%if %1
+    mov rdx, [rsp + L_GROW]
+    lea rdx, [rdx + rax*2] ; -> Gx(x, y)
+    vmovdqu [rdx], ymm0 ; raw Gx
+    add rdx, [rsp + L_GP]
+%endif
     vpabsw ymm0, ymm0
     ; |Gy| = |(hy4 - hy0) + 2 (hy3 - hy1)|
     vmovdqu ymm1, [rcx + r10 + T_HY]
@@ -254,6 +290,10 @@ sobel5x5_4dir_avx2:
     vpsubw ymm2, ymm2, ymm3
     vpaddw ymm2, ymm2, ymm2
     vpaddw ymm1, ymm1, ymm2 ; Gy
+%if %1
+    vmovdqu [rdx], ymm1 ; raw Gy
+    add rdx, [rsp + L_GP]
+%endif
     vpabsw ymm1, ymm1
     vpaddw ymm0, ymm0, ymm1 ; |Gx| + |Gy|
     ; |S| = |(A0 - A4) + (B1 - B3)| (middle row skipped)
@@ -264,6 +304,11 @@ sobel5x5_4dir_avx2:
     vmovdqu ymm3, [r15 + r10 + T_B]
     vpsubw ymm2, ymm2, ymm3
     vpaddw ymm1, ymm1, ymm2 ; S
+%if %1
+    vmovdqu [rdx], ymm1 ; raw S
+    add rdx, [rsp + L_GP]
+    vmovdqa ymm5, ymm1 ; keep S for Gd and Gdt
+%endif
     vpabsw ymm1, ymm1
     ; |D| = |(V0(x-2) - V0(x+2)) + (V1(x-1) - V1(x+1))| (middle column skipped)
     vmovdqu ymm2, [r11 + rax*2 - 4]
@@ -273,10 +318,26 @@ sobel5x5_4dir_avx2:
     vmovdqu ymm4, [rbx + rax*2 + 2]
     vpsubw ymm3, ymm3, ymm4
     vpaddw ymm2, ymm2, ymm3 ; D
+%if %1
+    vmovdqu [rdx], ymm2 ; raw D
+    add rdx, [rsp + L_GP]
+    vpaddw ymm3, ymm5, ymm2
+    vpsraw ymm3, ymm3, 1 ; Gd = (S + D) / 2
+    vmovdqu [rdx], ymm3
+    add rdx, [rsp + L_GP]
+    vpsubw ymm4, ymm5, ymm2
+    vpsraw ymm4, ymm4, 1 ; Gdt = (S - D) / 2
+    vmovdqu [rdx], ymm4
+%endif
     vpabsw ymm2, ymm2
     ; combine: |Gx| + |Gy| + max(|S|, |D|), clamp to 255, narrow, store
     vpmaxsw ymm1, ymm1, ymm2 ; both are >= 0 and <= 17850: signed max is safe
     vpaddw ymm0, ymm0, ymm1 ; unsigned 16-bit sum (<= 42330)
+%if %1
+    add rdx, [rsp + L_GP]
+    vmovdqu [rdx], ymm0 ; sum before the clamp (uint16)
+%endif
+    vpsrlw ymm0, ymm0, OUT_SHIFT ; divide by 16 (same as SOBEL5_4DIR_SHIFT in sobel.h)
     vpminuw ymm0, ymm0, ymm11 ; clamp to 255 BEFORE the pack (unsigned min)
     vpackuswb ymm0, ymm0, ymm0
     vpermq ymm0, ymm0, 0x08 ; pack works per 128-bit lane: bring the two halves together
@@ -329,6 +390,26 @@ sobel5x5_4dir_avx2:
     lea rbp, [rbp + r8 - 5] ; start of the next row
     dec ecx
     jnz .trow
+%if %1
+    mov rdx, [rsp + L_GROW]
+    lea rdx, [rdx + r10*2] ; -> Gx(x, y)
+    mov rcx, [rsp + L_GP]
+    mov [rdx], r12w ; Gx
+    add rdx, rcx
+    mov [rdx], r13w ; Gy
+    add rdx, rcx
+    mov eax, r14d
+    add eax, r15d
+    mov [rdx], ax ; S = Gd + Gdt
+    add rdx, rcx
+    mov eax, r14d
+    sub eax, r15d
+    mov [rdx], ax ; D = Gd - Gdt
+    add rdx, rcx
+    mov [rdx], r14w ; Gd
+    add rdx, rcx
+    mov [rdx], r15w ; Gdt
+%endif
 
     mov eax, r12d ; |Gx|
     neg r12d
@@ -345,6 +426,11 @@ sobel5x5_4dir_avx2:
     add r12d, r13d
     add r12d, r14d
     add r12d, r15d
+%if %1
+    add rdx, rcx
+    mov [rdx], r12w ; sum before the clamp (uint16)
+%endif
+    shr r12d, OUT_SHIFT ; divide by 16
     mov eax, 255 ; clamp to 255
     cmp r12d, 255
     cmova r12d, eax
@@ -357,6 +443,10 @@ sobel5x5_4dir_avx2:
     inc qword [rsp + L_Y]
     add [rsp + L_ROWP], r8
     add [rsp + L_DSTP], r8
+%if %1
+    lea rax, [r8*2]
+    add [rsp + L_GROW], rax ; next row of the gradient planes
+%endif
     mov eax, [rsp + L_S0] ; oldest slot advances: s0 = (s0 + 1) mod 5
     inc eax
     cmp eax, 5
@@ -480,3 +570,11 @@ sobel5x5_4dir_avx2:
     cmp rax, r12
     jb .vloop
     ret
+%endmacro
+
+section .text
+sobel5x5_4dir_avx2:
+    SOBEL_BODY 0
+
+sobel5x5_4dir_avx2_grad:
+    SOBEL_BODY 1
