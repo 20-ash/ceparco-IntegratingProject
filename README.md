@@ -34,29 +34,29 @@ Average time of each version on the same image, processing only (loading and sav
 
 #### 512×512
 
-| 512x512 1 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 1.426ms | 1 |
-| 5×5 two-direction | 5.612ms | 3.94× |
-| 5×5 four-direction (direct) | 8.425ms | 5.91× |
-| 5×5 four-direction (optimized) | 2.232ms | 1.57× |
-| AVX2 | 1.105ms | 0.77× |
+| 512x512 1 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 1.426ms | 1 | - | - |
+| 5×5 two-direction | 5.612ms | 3.94× | - | - |
+| 5×5 four-direction (direct) | 8.425ms | 5.91× | 1 | - |
+| 5×5 four-direction (optimized) | 2.232ms | 1.57× | 3.77× | 1 |
+| AVX2 | 1.105ms | 0.77× | 7.62× | 2.02× |
 
-| 512x512 2 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 1.56ms | 1 |
-| 5×5 two-direction | 5.486ms | 3.52× |
-| 5×5 four-direction (direct) | 12.758ms | 8.18× |
-| 5×5 four-direction (optimized) | 3.828ms | 2.45× |
-| AVX2 | 1.267ms | 0.81× |
+| 512x512 2 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 1.56ms | 1 | - | - |
+| 5×5 two-direction | 5.486ms | 3.52× | - | - |
+| 5×5 four-direction (direct) | 12.758ms | 8.18× | 1 | - |
+| 5×5 four-direction (optimized) | 3.828ms | 2.45× | 3.33× | 1 |
+| AVX2 | 1.267ms | 0.81× | 10.07× | 3.02× |
 
-| 512x512 3 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 2.778ms | 1 |
-| 5×5 two-direction | 5.343ms | 1.92× |
-| 5×5 four-direction (direct) | 8.088ms | 2.91× |
-| 5×5 four-direction (optimized) | 2.923ms | 1.05× |
-| AVX2 | 1.130ms | 0.41× |
+| 512x512 3 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 2.778ms | 1 | - | - |
+| 5×5 two-direction | 5.343ms | 1.92× | - | - |
+| 5×5 four-direction (direct) | 8.088ms | 2.91× | 1 | - |
+| 5×5 four-direction (optimized) | 2.923ms | 1.05× | 2.77× | 1 |
+| AVX2 | 1.130ms | 0.41× | 7.16× | 2.59× |
 
 | 512x512 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2 |
 | --- | --- | --- | --- | --- | --- |
@@ -66,29 +66,29 @@ Average time of each version on the same image, processing only (loading and sav
 
 #### 1024×1024
 
-| 1024x1024 1 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 6.745ms | 1 |
-| 5×5 two-direction | 21.617ms | 3.20× |
-| 5×5 four-direction (direct) | 31.859ms | 4.72× |
-| 5×5 four-direction (optimized) | 10.335ms | 1.53× |
-| AVX2 | 4.335ms | 0.64× |
+| 1024x1024 1 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 6.745ms | 1 | - | - |
+| 5×5 two-direction | 21.617ms | 3.20× | - | - |
+| 5×5 four-direction (direct) | 31.859ms | 4.72× | 1 | - |
+| 5×5 four-direction (optimized) | 10.335ms | 1.53× | 3.08× | 1 |
+| AVX2 | 4.335ms | 0.64× | 7.35× | 2.38× |
 
-| 1024x1024 2 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 7.774ms | 1 |
-| 5×5 two-direction | 21.909ms | 2.82× |
-| 5×5 four-direction (direct) | 35.497ms | 4.57× |
-| 5×5 four-direction (optimized) | 11.333ms | 1.46× |
-| AVX2 | 4.767ms | 0.61× |
+| 1024x1024 2 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 7.774ms | 1 | - | - |
+| 5×5 two-direction | 21.909ms | 2.82× | - | - |
+| 5×5 four-direction (direct) | 35.497ms | 4.57× | 1 | - |
+| 5×5 four-direction (optimized) | 11.333ms | 1.46× | 3.13× | 1 |
+| AVX2 | 4.767ms | 0.61× | 7.45× | 2.38× |
 
-| 1024x1024 3 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 6.026ms | 1 |
-| 5×5 two-direction | 19.902ms | 3.30× |
-| 5×5 four-direction (direct) | 33.815ms | 5.61× |
-| 5×5 four-direction (optimized) | 11.823ms | 1.96× |
-| AVX2 | 4.572ms | 0.76× |
+| 1024x1024 3 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 6.026ms | 1 | - | - |
+| 5×5 two-direction | 19.902ms | 3.30× | - | - |
+| 5×5 four-direction (direct) | 33.815ms | 5.61× | 1 | - |
+| 5×5 four-direction (optimized) | 11.823ms | 1.96× | 2.86× | 1 |
+| AVX2 | 4.572ms | 0.76× | 7.40× | 2.59× |
 
 | 1024x1024 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2 |
 | --- | --- | --- | --- | --- | --- |
@@ -98,29 +98,29 @@ Average time of each version on the same image, processing only (loading and sav
 
 #### 2048×2048
 
-| 2048x2048 1 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 32.980ms | 1 |
-| 5×5 two-direction | 94.365ms | 2.86× |
-| 5×5 four-direction (direct) | 109.721ms | 3.33× |
-| 5×5 four-direction (optimized) | 49.902ms | 1.51× |
-| AVX2 | 18.845ms | 0.57× |
+| 2048x2048 1 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 32.980ms | 1 | - | - |
+| 5×5 two-direction | 94.365ms | 2.86× | - | - |
+| 5×5 four-direction (direct) | 109.721ms | 3.33× | 1 | - |
+| 5×5 four-direction (optimized) | 49.902ms | 1.51× | 2.20× | 1 |
+| AVX2 | 18.845ms | 0.57× | 5.82× | 2.65× |
 
-| 2048x2048 2 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 23.048ms | 1 |
-| 5×5 two-direction | 78.359ms | 3.40× |
-| 5×5 four-direction (direct) | 125.445ms | 5.44× |
-| 5×5 four-direction (optimized) | 67.461ms | 2.93× |
-| AVX2 | 16.753ms | 0.73× |
+| 2048x2048 2 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 23.048ms | 1 | - | - |
+| 5×5 two-direction | 78.359ms | 3.40× | - | - |
+| 5×5 four-direction (direct) | 125.445ms | 5.44× | 1 | - |
+| 5×5 four-direction (optimized) | 67.461ms | 2.93× | 1.86× | 1 |
+| AVX2 | 16.753ms | 0.73× | 7.49× | 4.03× |
 
-| 2048x2048 3 | Average time | Time relative to 3×3 two-direction |
-| --- | --- | --- |
-| 3×3 two-direction | 22.052ms | 1 |
-| 5×5 two-direction | 73.374ms | 3.33× |
-| 5×5 four-direction (direct) | 109.313ms | 4.96× |
-| 5×5 four-direction (optimized) | 41.069ms | 1.86× |
-| AVX2 | 15.985ms | 0.72× |
+| 2048x2048 3 | Average time | Time relative to 3×3 two-direction | Speedup over 5×5 four-direction (direct) | Speedup over 5×5 four-direction (optimized) |
+| --- | --- | --- | --- | --- |
+| 3×3 two-direction | 22.052ms | 1 | - | - |
+| 5×5 two-direction | 73.374ms | 3.33× | - | - |
+| 5×5 four-direction (direct) | 109.313ms | 4.96× | 1 | - |
+| 5×5 four-direction (optimized) | 41.069ms | 1.86× | 2.66× | 1 |
+| AVX2 | 15.985ms | 0.72× | 6.84× | 2.57× |
 
 | 2048x2048 | 3x3 | 5x5 two-direction | 5×5 four-direction (direct) | 5×5 four-direction (optimized) | AVX2 |
 | --- | --- | --- | --- | --- | --- |
