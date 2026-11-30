@@ -23,7 +23,7 @@ static double now_ms(void)
     return 1000.0 * (double)t.QuadPart / (double)freq.QuadPart;
 }
 
-/* ---- one common signature so the five versions can be handled in a loop ---- */
+// one common signature so the five versions can be handled in a loop
 typedef void (*kernel_fn)(const uint8_t* src, uint8_t* dst, int w, int h, int16_t* scratch);
 
 static void run1(const uint8_t* s, uint8_t* d, int w, int h, int16_t* x) { (void)x; sobel3x3_2dir(s, d, w, h); }
@@ -33,20 +33,20 @@ static void run4(const uint8_t* s, uint8_t* d, int w, int h, int16_t* x) { sobel
 static void run5(const uint8_t* s, uint8_t* d, int w, int h, int16_t* x) { sobel5x5_4dir_avx2(s, d, w, h, x); }
 
 typedef struct {
-    const char* label;     /* shown in the table */
-    const char* file;      /* output file name */
-    kernel_fn   fn;
+    const char* label; // shown in the table
+    const char* file; //output file name
+    kernel_fn fn;
 } Version;
 
 static const Version versions[5] = {
-    { "1. 3x3 2-dir",              "out_1_sobel3x3_2dir.png",        run1 },
-    { "2. 5x5 2-dir",              "out_2_sobel5x5_2dir.png",        run2 },
-    { "3. 5x5 4-dir direct",       "out_3_sobel5x5_4dir_direct.png", run3 },
-    { "4. 5x5 4-dir optimized",    "out_4_sobel5x5_4dir_opt.png",    run4 },
-    { "5. 5x5 4-dir AVX2",         "out_5_sobel5x5_4dir_avx2.png",   run5 }
+    { "1. 3x3 2-dir", "out_1_sobel3x3_2dir.png", run1 },
+    { "2. 5x5 2-dir", "out_2_sobel5x5_2dir.png", run2 },
+    { "3. 5x5 4-dir direct", "out_3_sobel5x5_4dir_direct.png", run3 },
+    { "4. 5x5 4-dir optimized", "out_4_sobel5x5_4dir_opt.png", run4 },
+    { "5. 5x5 4-dir AVX2", "out_5_sobel5x5_4dir_avx2.png", run5 }
 };
 
-/* returns the number of differing pixels, and the largest difference in *maxdiff */
+// returns the number of differing pixels, and the largest difference in *maxdiff
 static size_t compare(const uint8_t* a, const uint8_t* b, size_t n, int* maxdiff)
 {
     size_t bad = 0;
@@ -62,12 +62,12 @@ static size_t compare(const uint8_t* a, const uint8_t* b, size_t n, int* maxdiff
 int main(int argc, char** argv)
 {
     const char* path = (argc > 1) ? argv[1] : "input.png";
-    int runs = (argc > 2) ? atoi(argv[2]) : 20;
+    int runs = (argc > 2) ? atoi(argv[2]) : 30;
     if (runs < 1) runs = 1;
 
-    /* ---- 1. load, grayscale ---- */
+    // 1. load, grayscale
     int w = 0, h = 0, channels = 0;
-    uint8_t* src = stbi_load(path, &w, &h, &channels, 1);     /* 1 = force grayscale */
+    uint8_t* src = stbi_load(path, &w, &h, &channels, 1); // 1 = force grayscale
     if (!src) {
         printf("Could not load '%s': %s\n", path, stbi_failure_reason());
         printf("Put the image in the working directory (the project folder in Visual Studio),\n"
@@ -85,7 +85,7 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    /* ---- 2. run once, save ---- */
+    // 2. run once, save
     printf("\nSaving results:\n");
     for (int v = 0; v < 5; v++) {
         versions[v].fn(src, dst[v], w, h, scratch);
@@ -95,7 +95,7 @@ int main(int argc, char** argv)
             printf("  FAILED to write %s\n", versions[v].file);
     }
 
-    /* ---- 3. verify against the direct reference (version 3) ---- */
+    // 3. verify against the direct reference (version 3)
     printf("\nCorrectness (against version 3, the direct reference):\n");
     int all_ok = 1;
     for (int v = 3; v < 5; v++) {
@@ -111,7 +111,7 @@ int main(int argc, char** argv)
         }
     }
 
-    /* ---- 4. timing ---- */
+    // 4. timing
     printf("\nTiming, %d run(s) each, kernel only:\n", runs);
     printf("  %-24s %10s %10s\n", "version", "avg (ms)", "min (ms)");
     double avg[5] = { 0 }, best[5] = { 0 };
