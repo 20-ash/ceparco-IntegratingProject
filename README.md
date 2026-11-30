@@ -14,7 +14,7 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 **Contents**
 
-1. [Final Report (Week 13)](#part-1-final-report-week-13)
+1. [Final Report](#final-report)
 2. [Mid-Project Milestone (Week 10)](#part-2-mid-project-milestone-week-10)
 3. [Proposal (Week 6)](#part-3-proposal-week-6)
 4. [AI Usage](#ai-usage) and [References](#references)
@@ -25,8 +25,33 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 ### Checklist
 
-- [x] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
+- [x] Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD
 - [x] Write up the results and what limited the speedup
+
+#### Design methodology
+
+The project was built outward from a reference that is known to be right, in five versions:
+
+1. **3×3 and 5×5 two-direction (C).** The baselines, written from the kernel weights.
+2. **5×5 four-direction, direct (C).** Computes Gx, Gy, Gd and Gdt from their 25 weights exactly as printed in Chang et al. [1], with no transformations. Because it does not depend on our derivation, it is the reference every other version is checked against.
+3. **5×5 four-direction, optimized (C).** Gx and Gy are computed as separable filters, the diagonals through the sum and difference filters S and D, and the result is combined as max(|S|, |D|). Each input row is filtered once into a ring of five row buffers and reused by five output rows.
+4. **5×5 four-direction, AVX2 (NASM).** Each step produces 16 output pixels. For each of the 25 taps, 16 pixels are loaded at the tap's offset and widened to 16 bits with `vpmovzxbw`, so shifting the window is just a different load address. Four weights per tap (Gx, Gy, Gd, Gdt) come from a table, are broadcast with `vpbroadcastw`, multiplied with `vpmullw` and added into four accumulators. The combine step takes `vpabsw` of each, adds them, shifts right by 4, clamps with `vpminuw`, narrows with `vpackuswb` and restores pixel order with `vpermq`.
+
+#### Testing methodology
+
+- **Exact comparison against the direct version.** Everything is integer arithmetic, so no tolerance is needed. `main.c` compares the optimized C and AVX2 output images with the direct output pixel by pixel, prints the number of differing pixels and the largest difference, and ends with `ALL OK` only if both match.
+- **Gradients before clamping.** Capping at 255 can hide errors, because a gradient of 300 and one of 3000 both become 255. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist above).
+- **Synthetic and edge-case inputs.** The optimized C version was also compared with the direct version on random, diagonal-stripe and random 0/255 images from 5×5 up to 256×128, including widths that are not multiples of 16, with no differing pixels. These runs used AddressSanitizer to confirm that the 22-row scratch buffer is large enough.
+- **Visual check.** Every result image is shown next to its input in the tables above, to catch errors such as a flipped sign or a shifted row that a numeric check could miss.
+- **Timing.** Only the kernel is timed, with `QueryPerformanceCounter`, and not loading or saving the PNG. Each time is the average of repeated runs (the `runs` argument of `main.c`, 20 by default). Three images were timed at each size and each has its own table. A few runs are noisy: the 3×3 time in 512×512 #3 and 2048×2048 #1, and the optimized C time in 2048×2048 #2, are far from the other two images of the same size. Conclusions are therefore drawn from the range over the three images and not from one run.
+
+#### "Aha" moments
+
+1. **The diagonals collapse into two cheap filters.** For any two numbers, |a| + |b| = max(|a + b|, |a − b|). Applied to Gd and Gdt, this means |Gd| + |Gdt| = max(|S|, |D|), with S = Gd + Gdt and D = Gd − Gdt. Both S and D have an all-zero middle row or column and mirrored halves, so each needs only two distinct 1-D weight sets, and no halving step is required.
+2. **A bright edge could have turned black.** The four absolute gradients can sum to 48,960, which fits in unsigned 16 bits but not in signed. `vpackuswb` reads its input as signed, so an unclamped sum above 32,767 would be narrowed to 0 and not 255. The fix is to shift, clamp with the unsigned minimum `vpminuw` and only then pack.
+3. **`vpackuswb` works inside each 128-bit lane.** After packing, the 16 results are not in pixel order, so a `vpermq` is needed before the store.
+4. **Algorithm and SIMD each contributed about the same.** The direct C version is the same method as the AVX2 routine, and AVX2 is 5.8× to 10.1× faster than it across the nine images. The optimized C version is 1.9× to 3.8× faster than direct, and AVX2 is a further 2.0× to 4.0× faster than that. Doing less work and doing 16 pixels at once each gave a similar share. Even with all 100 multiply-adds per block, AVX2 5×5 four-direction takes 0.41× to 0.81× the time of the scalar 3×3 two-direction operator, so the larger operator becomes cheaper than the small one once it is vectorized. It stays below the ideal 16× for direct, most likely because of the widening, the unaligned loads and the multiplies on top of the arithmetic.
+5. **A speedup is only as fair as its baseline.** The header of `sobel5x5_4dir_opt.c` says it uses the same algorithm and buffers as the AVX2 routine. Reading the assembly line by line showed that it does not. The like-for-like SIMD gain is therefore direct C against AVX2, and AVX2 against the optimized C also includes a difference in algorithm.
 
 ### Benchmark results
 
