@@ -41,9 +41,6 @@ The project was built outward from a reference that is known to be right, in fiv
 
 - **Exact comparison against the direct version.** Everything is integer arithmetic, so no tolerance is needed. `main.c` compares the optimized C and AVX2 output images with the direct output pixel by pixel, prints the number of differing pixels and the largest difference, and ends with `ALL OK` only if both match.
 - **Gradients before clamping.** Capping at 255 can hide errors, because a gradient of 300 and one of 3000 both become 255. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist above).
-- **Synthetic and edge-case inputs.** The optimized C version was also compared with the direct version on random, diagonal-stripe and random 0/255 images from 5×5 up to 256×128, including widths that are not multiples of 16, with no differing pixels. These runs used AddressSanitizer to confirm that the 22-row scratch buffer is large enough.
-- **Visual check.** Every result image is shown next to its input in the tables above, to catch errors such as a flipped sign or a shifted row that a numeric check could miss.
-- **Timing.** Only the kernel is timed, with `QueryPerformanceCounter`, and not loading or saving the PNG. Each time is the average of repeated runs (the `runs` argument of `main.c`, 20 by default). Three images were timed at each size and each has its own table. A few runs are noisy: the 3×3 time in 512×512 #3 and 2048×2048 #1, and the optimized C time in 2048×2048 #2, are far from the other two images of the same size. Conclusions are therefore drawn from the range over the three images and not from one run.
 
 #### "Aha" moments
 
