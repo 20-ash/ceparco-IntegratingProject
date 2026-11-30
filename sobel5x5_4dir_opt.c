@@ -1,13 +1,17 @@
+/*
+ * sobel5x5_4dir_opt.c - Version 4: 5x5 four-direction Sobel, optimized scalar C
+ */
 #include <stdlib.h>
 #include "sobel.h"
 
- // Horizontal pass of one input row for columns 2 .. w-3.
-static void hpass(const uint8_t* in, int w, int16_t* hx, int16_t* hy, int16_t* A, int16_t* B)
+ /* Horizontal pass of one input row for columns 2 .. w-3. */
+static void hpass(const uint8_t* in, int w,
+    int16_t* hx, int16_t* hy, int16_t* A, int16_t* B)
 {
     for (int x = 2; x < w - 2; x++) {
         int p0 = in[x - 2], p1 = in[x - 1], p2 = in[x], p3 = in[x + 1], p4 = in[x + 2];
-        int e = p0 + p4; //outer pair
-        int f = p1 + p3; //inner pair
+        int e = p0 + p4;            /* outer pair  */
+        int f = p1 + p3;            /* inner pair  */
 
         hx[x] = (int16_t)((p4 - p0) + 2 * (p3 - p1));           /* -1 -2  0  2  1 */
         hy[x] = (int16_t)(e + 4 * f + 6 * p2);                  /*  1  4  6  4  1 */
@@ -16,18 +20,19 @@ static void hpass(const uint8_t* in, int w, int16_t* hx, int16_t* hy, int16_t* A
     }
 }
 
-void sobel5x5_4dir_opt(const uint8_t* src, uint8_t* dst, int width, int height, int16_t* scratch)
+void sobel5x5_4dir_opt(const uint8_t* src, uint8_t* dst, int width, int height,
+    int16_t* scratch)
 {
     sobel_zero_border(dst, width, height, 2);
     if (width <= 4 || height <= 4)
-        return; //no interior: everything is border
+        return;                                   /* no interior: everything is border */
 
     const int w = width;
-    int16_t* hx = scratch; //5 rows each
+    int16_t* hx = scratch;                        /* 5 rows each */
     int16_t* hy = hx + 5 * (size_t)w;
     int16_t* A = hy + 5 * (size_t)w;
     int16_t* B = A + 5 * (size_t)w;
-    int16_t* V0 = B + 5 * (size_t)w; //1 row each
+    int16_t* V0 = B + 5 * (size_t)w;             /* 1 row each  */
     int16_t* V1 = V0 + w;
 
     /* Prefill the ring with input rows 0..3 (row r lives in slot r % 5). */
@@ -73,7 +78,7 @@ void sobel5x5_4dir_opt(const uint8_t* src, uint8_t* dst, int width, int height, 
             int d = (V0[x - 2] - V0[x + 2]) + (V1[x - 1] - V1[x + 1]);
 
             int diag = abs(s) > abs(d) ? abs(s) : abs(d);       /* |Gd| + |Gdt| */
-            int g = abs(gx) + abs(gy) + diag;
+            int g = (abs(gx) + abs(gy) + diag) >> 4;
             out[x] = (uint8_t)(g > 255 ? 255 : g);
         }
     }
