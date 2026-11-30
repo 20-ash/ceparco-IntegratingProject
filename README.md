@@ -144,6 +144,12 @@ Average time of each version on the same image, processing only (loading and sav
 | ![input 9](results/input_9.png) | ![3x3](results/sobel3x3_9.png) | ![5x5 2-dir](results/sobel5x5_9.png) | ![5x5 4-dir direct](results/sobel5x54dir_9.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_9.png) | ![AVX2](results/sobelavx_9.png) |
 
 ---
+### Execution Screenshots
+| 512x512 | 1024x1024 | 2048x2048 |
+| --- | --- | --- |
+|![512](execution_images/512_exe.png)|![1024](execution_images/1024_exe.png)|![2048](execution_images/2048_exe.png)|
+
+---
 ### Third Milestone (Week 13) 
 
 - [x] Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD
