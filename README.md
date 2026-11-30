@@ -10,12 +10,29 @@
 
 The Sobel operator is one of the most popular edge detection operators, with applications in remote sensing, medical image processing and industrial detection [1]. It finds the approximate absolute gradient magnitude at each pixel. Standard implementations use a 3×3 kernel that considers only horizontal and vertical directions. Chang et al. [1] expanded the operator to a 5×5 size with four directional filters (0°, 90°, 45°, 135°), adding two diagonal directions. They state that the 5×5 operator is less affected by noise than the 3×3 operator and that four directions show more texture than two, which they compare visually in their Fig. 1. Their implementation targets NVIDIA GPUs using CUDA, which requires dedicated hardware.
 
-<mark>This project implements the four-direction 5×5 Sobel operator in three versions: a direct scalar C version, an optimized scalar C version and an AVX2 version. The AVX2 version is written in x86-64 assembly using SIMD instructions, which need no specialized hardware. The direct version computes every filter directly from its weights and is the golden reference for error checking. The optimized scalar and AVX2 versions use the separable form for the horizontal and vertical filters and the sum-difference transformation of [1] for the diagonal filters. Through data-level parallelism, the group aims to achieve speedup over the optimized scalar version (the SIMD speedup, same algorithm) and over the direct version (the total speedup). The group will also compare the 3×3 two-direction, 5×5 two-direction and 5×5 four-direction operators in scalar C. The optimized scalar and AVX2 versions are each checked against the direct version gradient by gradient, before any absolute value or sum, and the direct version is checked against hand-worked values and OpenCV.</mark> Execution time and speedup are measured at 512×512, 1024×1024 and 2048×2048.
+This project implements the four-direction 5×5 Sobel operator in three versions: a direct scalar C version, an optimized scalar C version and an AVX2 version. The AVX2 version is written in x86-64 assembly using SIMD instructions.The optimized scalar and AVX2 versions use the separable form for the horizontal and vertical filters and the sum-difference transformation of [1] for the diagonal filters. The group aims to analyze the differences of SIMD-based performance benefits based in real world algorithms such as sobel edge detection. The group will compare the 3×3 two-direction, 5×5 two-direction and 5×5 four-direction operators in scalar C. The optimized scalar and AVX2 versions are each checked against the direct version gradient by gradient, before any absolute value or sum, and the direct version is checked against hand-worked values. Execution time and speedup are measured at 512×512, 1024×1024 and 2048×2048.
 
-### Final submission (Week 13)
+**Contents**
+
+1. [Final Report (Week 13)](#part-1-final-report-week-13)
+2. [Mid-Project Milestone (Week 10)](#part-2-mid-project-milestone-week-10)
+3. [Proposal (Week 6)](#part-3-proposal-week-6)
+4. [AI Usage](#ai-usage) and [References](#references)
+
+---
+
+## Part 1: Final Report (Week 13)
+
+### Checklist
+
 - [x] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
 - [x] Write up the results and what limited the speedup
 
+### Benchmark results
+
+Average time of each version on the same image, processing only (loading and saving the image are not timed). "Time relative to 3×3 two-direction" is that version's average time divided by the 3×3 two-direction time in the same table.
+
+#### 512×512
 
 | 512x512 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
@@ -47,6 +64,8 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | ![input 2](results/input_2.png) | ![3x3](results/sobel3x3_2.png) | ![5x5 2-dir](results/sobel5x5_2.png) | ![5x5 4-dir direct](results/sobel5x54dir_2.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_2.png) | ![AVX2](results/sobelavx_2.png) |
 | ![input 3](results/input_3.png) | ![3x3](results/sobel3x3_3.png) | ![5x5 2-dir](results/sobel5x5_3.png) | ![5x5 4-dir direct](results/sobel5x54dir_3.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_3.png) | ![AVX2](results/sobelavx_3.png) |
 
+#### 1024×1024
+
 | 1024x1024 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
 | 3×3 two-direction | 6.745ms | 1 |
@@ -76,6 +95,8 @@ The Sobel operator is one of the most popular edge detection operators, with app
 |![input 4](results/input_4.png)|![3x3](results/sobel3x3_4.png)|![5x5 2-dir](results/sobel5x5_4.png)|![5x5 4-dir direct](results/sobel5x54dir_4.png)|![5x5 4-dir optimized](results/sobel5x54diropt_4.png) | ![AVX2](results/sobelavx_4.png) |
 | ![input 5](results/input_5.png) | ![3x3](results/sobel3x3_5.png) | ![5x5 2-dir](results/sobel5x5_5.png) | ![5x5 4-dir direct](results/sobel5x54dir_5.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_5.png) | ![AVX2](results/sobelavx_5.png) |
 | ![input 6](results/input_6.png) | ![3x3](results/sobel3x3_6.png) | ![5x5 2-dir](results/sobel5x5_6.png) | ![5x5 4-dir direct](results/sobel5x54dir_6.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_6.png) | ![AVX2](results/sobelavx_6.png) |
+
+#### 2048×2048
 
 | 2048x2048 1 | Average time | Time relative to 3×3 two-direction |
 | --- | --- | --- |
@@ -107,25 +128,33 @@ The Sobel operator is one of the most popular edge detection operators, with app
 | ![input 8](results/input_8.png) | ![3x3](results/sobel3x3_8.png) | ![5x5 2-dir](results/sobel5x5_8.png) | ![5x5 4-dir direct](results/sobel5x54dir_8.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_8.png) | ![AVX2](results/sobelavx_8.png) |
 | ![input 9](results/input_9.png) | ![3x3](results/sobel3x3_9.png) | ![5x5 2-dir](results/sobel5x5_9.png) | ![5x5 4-dir direct](results/sobel5x54dir_9.png) | ![5x5 4-dir optimized](results/sobel5x54diropt_9.png) | ![AVX2](results/sobelavx_9.png) |
 
-## Milestone #2
+---
+
+## Part 2: Mid-Project Milestone (Week 10)
+
+### Presentation
 
 [Milestone#2 Presentation](https://drive.google.com/file/d/1t9UplLL3xONaQYwMVYZYWWr_iRua6qwN/view?usp=sharing)
 
  
-### Mid-project milestone (Week 10)
+### Checklist
  
 - [x] Read and write PNG images in C (stb_image and stb_image_write)
 - [x] <mark>Scalar 3×3, 5×5 two-direction and 5×5 four-direction direct (diagonals computed from the 25 weights), checked against OpenCV and the hand-checked values</mark>
 - [x] <mark>Optimized scalar 5×5 four-direction (separable Gx and Gy, S and D, max form), with all six raw gradients matched to the direct version before clamping</mark>
 - [x] <mark>AVX2 Gx and Gy for the 5×5 operator, matched to the direct version's Gx and Gy before clamping</mark>
 
-## Presentation pitch of the proposed project
+---
+
+## Part 3: Proposal (Week 6)
+
+### Presentation pitch of the proposed project
 [Watch the project proposal video](https://drive.google.com/file/d/1-72TuUAJVy37nJjmVDsZhd3dUHP6azdz/view?usp=sharing)
 
 [PPT](https://canva.link/cnkb406mfp4stuf)
 
-## Proposed Algorithm
-### 5×5
+### Proposed Algorithm
+#### 5×5
 The filters of the four-directional 5×5 Sobel operator are defined as follows [1]. The paper names the two diagonal filters Gd and Gdt without saying which is the 45° one and which is the 135° one, so they are not labelled with angles here:
 
 Horizontal Gradient (0°)
@@ -190,7 +219,7 @@ The 5×5 two-direction operator uses only $G_x$ and $G_y$, with $G = \min(255,\ 
 
 Chang et al. [1] combine the directions with the square root of the sum of squares, $G = \sqrt{G_x^2 + G_y^2 + G_d^2 + G_{dt}^2}$. This project uses the sum of absolute values instead. The absolute value is needed because a gradient can be negative, and opposite signs would otherwise cancel each other. A sum is used instead of a square root so every step stays in integer arithmetic, the scalar and AVX2 outputs can be compared exactly, and AVX2 can process 16 pixels per step without a floating-point conversion. The sum only approximates the true gradient magnitude, so its values are larger than the square root version and vary somewhat with edge direction. This is acceptable because the project compares speed and agreement between versions, not edge quality. A four-direction 5×5 operator needs about eight times the arithmetic of the two-direction 3×3 operator [1]. Shi and Zhao [2] go further to 16 directions; this project stops at four. Canny edge detection, which uses Sobel as its gradient step, is outside the scope of this project.
 
-#### Separate Convolution for G_x and G_y
+##### Separate Convolution for G_x and G_y
 G_x and G_y can be expressed as the outer product of two 1-D vectors:
 
 $$
@@ -225,7 +254,7 @@ $$
 
 This means that each gradient can be computed first by applying the row vector horizontally across every row, then applying the column vector vertically to the intermediate results. The separable form produces uniform and repeating weight patterns which exposes the data-level parallelism needed for SIMD execution. AVX2 can apply these identical weights to 16 output positions at once, because each pixel is widened to 16 bits and a 256-bit YMM register holds 16 of them.
 
-#### Sum-Difference Transformation for Diagonals
+##### Sum-Difference Transformation for Diagonals
 Gd and Gdt are not separable, so the project applies the sum-difference method from [1] in the AVX2 version. Instead of filtering with Gd and Gdt, the image is filtered with their sum and difference kernels:
 
 $$
@@ -299,7 +328,7 @@ The AVX2 version uses this form. Gd and Gdt are still recovered with the formula
 - <mark>**Direct (reference).** Computes Gx, Gy, Gd and Gdt from their 25 weights, exactly as printed in [1]. It uses none of the transformations above, so it is independent of the derivation. Every other version is checked against it, and a match also confirms that the sum-difference derivation and the kernels are correct.</mark>
 - <mark>**Optimized (speed baseline).** Uses the same transformations as the AVX2 version: separable Gx and Gy, S and D with the A, B, V0 and V1 row buffers, and the max form of the diagonal term, with the same buffers, border rule and tail handling, one pixel at a time. AVX2 is timed against this version, so the speedup shows only the gain from SIMD. It is built so the compiler does not vectorize it (see Benchmarks).</mark>
 
-### 3×3 for C implementation
+#### 3×3 for C implementation
 The standard 3×3 two-directional Sobel operator serves as our baseline for correctness and performance comparison. It uses only horizontal and vertical gradients:
 
 Horizontal Gradient (0°)
@@ -330,7 +359,7 @@ $$
 G = \min(255,\ |G_x| + |G_y|)
 $$
 
-## Implementation of the Proposed Project
+### Implementation of the Proposed Project
 | Phase | Deliverables |
 |---|---|
 | **1. Basic Version** | Implement the 3×3 two-direction, 5×5 two-direction and 5×5 four-direction operators in standard C, with Gd and Gdt computed directly from their weights <mark>(the direct reference)</mark>. Verify the horizontal and vertical gradients against OpenCV `Sobel` and the diagonal gradients against OpenCV `filter2D`. |
@@ -339,7 +368,7 @@ $$
 | <mark>**4. Testing and Comparison**</mark> | <mark>Compare every gradient, then the final image, of the optimized scalar and AVX2 versions against the direct version. Time the direct, optimized scalar and AVX2 versions of the 5×5 four-direction operator, and the 3×3 two-direction and 5×5 two-direction operators, using images of sizes 512×512, 1024×1024, and 2048×2048. Speedup of AVX2 is measured against the optimized scalar version.</mark> |
 | **5. Final Output** | Provide the working source code and a report of the performance results. |
 
-### Inputs
+#### Inputs
  
 - A PNG image, read with stb_image [7] and converted to 8-bit grayscale when it is loaded. The width and height come from the file.
 - <mark>The operator to run: 3×3 two-direction, 5×5 two-direction, 5×5 four-direction direct or 5×5 four-direction optimized in scalar C, or 5×5 four-direction in AVX2.</mark>
@@ -348,13 +377,13 @@ $$
 
 stb_image and stb_image_write [7] are small single-header C libraries. stb_image reads a PNG file into an array of pixel values, one byte per pixel when loaded as grayscale. stb_image_write saves an array of pixel values back out as a PNG. This keeps the PNG format out of the program, so every version works on a plain array of bytes.
  
-### Outputs
+#### Outputs
  
 - <mark>The Sobel edge image (0–255), written as a PNG, from the scalar version of each operator, from the optimized scalar version and from the AVX2 version of the 5×5 four-direction operator.</mark>
 - <mark>A mismatch report for each gradient (Gx, Gy, S, D, Gd, Gdt) and for the final image: the number of differing pixels for the optimized scalar and AVX2 versions against the direct version, and the first mismatch.</mark>
 - <mark>Timing tables: scalar time for each operator and image size, and direct, optimized scalar and AVX2 time and speedup for the 5×5 four-direction operator.</mark>
 
-### Implementation Versions
+#### Implementation Versions
 
 | Version |
 |---|
@@ -364,7 +393,7 @@ stb_image and stb_image_write [7] are small single-header C libraries. stb_image
 | <mark>**4. 5×5 4-Direction Sobel (C, optimized scalar)**</mark> |
 | **5. 5×5 4-Direction Sobel (AVX2/SIMD)** |
 
-## Related work
+### Related work
  
 | Work | Operator and platform | What it reports | How this project differs |
 | --- | --- | --- | --- |
@@ -375,11 +404,11 @@ stb_image and stb_image_write [7] are small single-header C libraries. stb_image
  
 None of the sources above implements the four-direction 5×5 operator with SIMD instructions, as far as our search found. The AVX2 version of 5×5 four-directional Sobel is therefore the part of this project that differs most from existing work.
  
-## Parallelization plan
+### Parallelization plan
  
 Only the 5×5 four-direction operator is parallelized, with AVX2. The 3×3 and 5×5 two-direction operators, <mark>the direct reference and the optimized scalar version</mark> stay scalar and serve as baselines. In the four-direction operator, the four filters (Gx, Gy, S and D) and the combine and clamp step are parallelized. Each output pixel depends only on its own neighbourhood in the input, so no output depends on another output.
  
-### AVX2 pattern, shown on the 3×3 operator
+#### AVX2 pattern, shown on the 3×3 operator
  
 The 3×3 operator is not implemented in AVX2. It is shown here because the 5×5 four-direction code uses the same widen, add and pack pattern.
  
@@ -396,7 +425,7 @@ Each vector step handles 16 output pixels at once. Pixels are 8-bit, but the sum
 | Clamp to 255 and narrow | `vpackuswb` | Saturates `int16` to 0–255 as it narrows to `uint8` |
 | Restore pixel order | `vpermq` | The pack works inside each 128-bit lane, so the two halves come out interleaved |
  
-### AVX2, 5×5 four-direction operator
+#### AVX2, 5×5 four-direction operator
  
 The 5×5 weights also fit in `int16`. The largest single gradient is 12240 (48 × 255) for Gx, Gy, Gd and Gdt. The largest S or D response is 17850 (70 × 255, where 70 is the sum of the positive weights), which also fits. The sum |Gx| + |Gy| + max(|S|, |D|) is at most 42330, which fits in `uint16` but not in `int16`. Intermediate sums may wrap in `int16` without harm, because two's complement addition is exact modulo 2^16 and every final value fits.
  
@@ -419,26 +448,26 @@ The 5×5 weights also fit in `int16`. The largest single gradient is 12240 (48 �
 
 **Calling convention.** On Windows x64, `xmm6` to `xmm15` are callee-saved. The assembly routine saves and restores any of them it uses, and executes `vzeroupper` before returning.
 
-### Borders, tail pixels and buffers
+#### Borders, tail pixels and buffers
  
 - **Borders.** The first version leaves the output border at 0 (skip), and the scalar versions do the same so all versions compare exactly. The border is 1 pixel wide for the 3×3 operator and 2 pixels wide for the 5×5 operators. Zero, replicate and reflect are options to add later.
 - **Tail pixels.** When the width is not a multiple of 16, the last partial block is finished by the scalar loop. A vector block is used only when its 16 outputs and their 2-pixel margins all lie inside the row.
 - **Buffers.** Input and output are separate arrays, so a row is never overwritten while a neighbouring row still needs it. The row buffers for Gx, Gy, A, B, V0 and V1 are separate `int16` arrays.
 
-### Not parallelized
+#### Not parallelized
  
 - <mark>The 3×3 and 5×5 two-direction operators, the direct reference and the optimized scalar version, which stay scalar.</mark>
 - Reading and writing the PNG, and the grayscale conversion done when the image is loaded.
 - The border pixels, which stay 0, and the tail of each row, which the scalar loop finishes.
 - The verification and timing code.
 
-## Target platform
+### Target platform
  
 - **Processor:** an x86-64 CPU with AVX2. The exact model is recorded with the benchmark results.
 - **System and tools:** Windows 11, with Visual Studio for the C code and NASM for the assembly.
 - **Languages:** C for PNG reading and writing (stb_image and stb_image_write), the scalar baselines, verification and timing; NASM x86-64 assembly for the AVX2 version.
 
-## Verification
+### Verification
  
 <mark>The optimized scalar and AVX2 versions of the 5×5 four-direction operator are checked against the direct scalar version on the same input. Everything is integer arithmetic, so every comparison must be exact.</mark>
  
@@ -452,7 +481,7 @@ The 5×5 weights also fit in `int16`. The largest single gradient is 12240 (48 �
 - **Cover the awkward sizes.** Include widths that are not a multiple of 16, a width under 16, a very small image such as 3×3, and a 5×5 image, which has a single output pixel for the 5×5 operators, so tail handling and border policy are both exercised.
 - **Look at the pictures.** Write each result as an image file and view it next to the input, since a plausible-looking number check can still hide a flipped sign or shifted row.
 
-## Benchmarks
+### Benchmarks
  
 <mark>The scalar version of each operator is timed on the same image. The 5×5 four-direction operator is timed three ways: direct scalar, optimized scalar and AVX2. Only the processing is timed, not loading or saving the image, because file I/O took most of the total time in [3] and would hide the speedup. Each time is the average of repeated runs. All C code is built in the Visual Studio Release configuration, and the compiler flags are recorded with the benchmark results. The scalar table also shows how much the larger window and the two extra directions add to the 3×3 baseline, which [1] estimates at about eight times.</mark>
 
@@ -481,27 +510,9 @@ Scalar C, 3×3 and 5×5 operators:
 | <mark>Optimized scalar C</mark> |  |  | <mark>1</mark> |
 | <mark>AVX2</mark> |  |  |  |
  
-## Build and run
+### Build and run
  
- 
-## Roadmap
- 
-Milestones follow the course schedule: proposal in Week 6, mid-project update demo in Week 10 and complete submission in Week 13.
- 
-### Mid-project milestone (Week 10)
- 
-- [ ] Read and write PNG images in C (stb_image and stb_image_write)
-- [ ] Build the 8×8 hand-checked test image and check the direct scalar Sobel against the hand-worked result
-- [ ] <mark>Scalar 3×3, 5×5 two-direction and 5×5 four-direction direct (diagonals computed from the 25 weights), checked against OpenCV and the hand-checked values</mark>
-- [ ] <mark>Optimized scalar 5×5 four-direction (separable Gx and Gy, S and D, max form), with all six raw gradients matched to the direct version before clamping</mark>
-- [ ] <mark>AVX2 Gx and Gy for the 5×5 operator, matched to the direct version's Gx and Gy before clamping</mark>
-
-### Final submission (Week 13)
- 
-- [ ] <mark>AVX2 S and D with the sum-difference transformation, with Gd and Gdt recovered in the test build, and all six raw gradients matched to the direct version before clamping</mark>
-- [ ] <mark>AVX2 combined 5×5 four-direction output, matched to the direct version byte for byte, after the gradient checks pass</mark>
-- [ ] <mark>Benchmark direct scalar, optimized scalar and AVX2 on all test images and fill in the results tables, including the split of the gain between the transformations and SIMD</mark>
-- [ ] Write up the results and what limited the speedup
+---
 
 ## AI Usage
 
