@@ -21,7 +21,7 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 
 ---
 
-## Part 1: Final Report (Week 13)
+## Final Report
 
 ### Checklist
 
