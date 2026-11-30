@@ -29,24 +29,24 @@ This project implements the four-direction 5×5 Sobel operator in three versions
 1. **3×3 and 5×5 two-direction (C).** The baselines, written from the kernel weights.
 2. **5×5 four-direction, direct (C).** Computes Gx, Gy, Gd and Gdt from their 25 weights exactly as printed in Chang et al. [1], with no transformations. Because it does not depend on our derivation, it is the reference every other version is checked against.
 3. **5×5 four-direction, optimized (C).** Gx and Gy are computed as separable filters, the diagonals through the sum and difference filters S and D, and the result is combined as max(|S|, |D|). Each input row is filtered once into a ring of five row buffers and reused by five output rows.
-4. **5×5 four-direction, AVX2.** The same algorithm as the optimized C version, 16 output pixels per step. Pixels are loaded 16 at a time and widened to 16 bits with `vpmovzxbw`. A horizontal pass turns each new input row into four rows of values (hx, hy, A and B) using only additions, subtractions and shifts (`vpaddw`, `vpsubw`, `vpsllw`), with no multiplications, and keeps them in a ring of five rows, so every input row is processed once and reused by five output rows. A vertical pass down the five input rows gives V0 and V1 for D. For each block of 16 pixels, Gx, Gy and S are combined from the ring and D from V0 and V1. The combine step takes `vpabsw` of each, `vpmaxsw` for max(|S|, |D|), adds them, shifts right by 4 (`vpsrlw`), clamps with `vpminuw`, narrows with `vpackuswb` and restores pixel order with `vpermq`. When the width is not a multiple of 16, the last block is moved left so it ends at the last interior pixel and overlaps the previous one; a scalar loop is used only for images narrower than 20 pixels.
+4. **5×5 four-direction, AVX2.** The same algorithm as the optimized C version, 16 output pixels per step. Pixels are loaded 16 at a time and widened to 16 bits with `vpmovzxbw`. A horizontal pass turns each new input row into four rows of values (hx, hy, A and B) using only additions, subtractions and shifts (`vpaddw`, `vpsubw`, `vpsllw`), with no multiplications, and keeps them in a ring of five rows, so every input row is processed once and reused by five output rows. A vertical pass down the five input rows gives V0 and V1 for D. For each block of 16 pixels, Gx, Gy and S are combined from the ring and D from V0 and V1. The combine step takes `vpabsw` of each, `vpmaxsw` for max(|S|, |D|), adds them, shifts right by 4 (`vpsrlw`), clamps with `vpminuw`, narrows with `vpackuswb` and restores pixel order with `vpermq`. When the interior width (width − 4) is not a multiple of 16, the last block is moved left so it ends at the last interior pixel and overlaps the previous one; a scalar loop is used only for images narrower than 20 pixels.
 
 #### Testing methodology
 
-- **Exact comparison against the direct version.** Everything is integer arithmetic, so no tolerance is needed. `main.c` compares the optimized C and AVX2 output images with the direct output pixel by pixel, prints the number of differing pixels and the largest difference, and ends with `ALL OK` only if both match.
-- **Gradients before clamping.** Capping at 255 can hide errors, because a gradient of 300 and one of 3000 both become 255. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist below).
+- **Exact comparison against the direct version.** Everything is integer arithmetic, so no tolerance is needed. `main.c` compares the optimized C and AVX2 output images with the direct output pixel by pixel, prints the number of differing pixels, the largest difference and the first mismatch if any pixel differs, and ends with `ALL OK` only if everything matches.
+- **Gradients before clamping.** The final image can hide errors: with the ÷16 scaling and the clamp to 255, a sum of 5,000 and a sum of 40,000 both become 255, and sums of 50 and 63 both become 3. The raw gradients were therefore compared with the direct version before any absolute value, sum or clamp (see the mid-project checklist below).
 - **Results.** On all 9 test images (512×512, 1024×1024, 2048×2048), every plane and every final pixel of the optimized and AVX2 versions match the direct version. `--selftest` passes the 8×8 hand-checked values (3×3 pixel (2,2) = 6; 5×5 two-direction pixel (3,3) = 30 / 8 = 3; 5×5 four-direction pixel (3,3): Gx = 15, Gy = 15, Gd = 20, Gdt = 0, S = 20, D = 20, sum = 50, G = 50 / 16 = 3) and all 21 awkward sizes. The 3×3, 5×5 two-direction (÷8) and 5×5 four-direction (÷16) outputs match OpenCV 4.7, with the same scaling, on every interior pixel of all 9 images.
 
 #### "Aha" moments
 
 1. **The diagonals collapse into two cheap filters.** For any two numbers, |a| + |b| = max(|a + b|, |a − b|). Applied to Gd and Gdt, this means |Gd| + |Gdt| = max(|S|, |D|), with S = Gd + Gdt and D = Gd − Gdt. Both S and D have an all-zero middle row or column and mirrored halves, so each needs only two distinct 1-D weight sets, and no halving step is required.
-2. **A bright edge could have turned black.** The four absolute gradients can sum to 48,960, which fits in unsigned 16 bits but not in signed. `vpackuswb` reads its input as signed, so an unclamped sum above 32,767 would be narrowed to 0 and not 255. The fix is to shift, clamp with the unsigned minimum `vpminuw` and only then pack.
+2. **A bright edge could have turned black.** The sum |Gx| + |Gy| + max(|S|, |D|) is at most 42,330, which fits in unsigned 16 bits but not in signed 16 bits (at most 32,767). `vpackuswb` reads its input as signed, so a value above 32,767 would be narrowed to 0 instead of 255. The fix is to shift, clamp with the unsigned minimum `vpminuw` and only then pack.
 3. **`vpackuswb` works inside each 128-bit lane.** After packing, the 16 results are not in pixel order, so a `vpermq` is needed before the store.
-4. **The output was mostly white.** Without scaling, most edge pixels of the 5×5 operators were clamped to 255. Before the clamp, the 5×5 two-direction sum is divided by 8 (`>> 3`) and the 5×5 four-direction sum by 16 (`>> 4`); the 3×3 two-direction output is not scaled. The direct, optimized and AVX2 versions of the four-direction operator all use the same shift (`vpsrlw` in AVX2), so they still match exactly. The gradient check compares the sum before the shift and the clamp.
-5. **A power-of-two width made the optimized version slower than direct.** With a width of 2048, ring rows exactly 4096 bytes apart all fall in the same L1 cache set, and the 13 ring rows read for each pixel kept evicting each other, which is why the optimized version was slower than direct at 2048×2048. The ring rows are now `width + 32` elements apart instead of `width`. The row buffers for Gx, Gy, A, B, V0 and V1 are in one scratch block of `sobel5x5_scratch_size(width)` bytes that the caller passes to the optimized and AVX2 versions.
+4. **The output was mostly white.** Without scaling, many pixels of the 5×5 outputs were clamped to 255 and the images looked mostly white. Before the clamp, the 5×5 two-direction sum is divided by 8 (`>> 3`) and the 5×5 four-direction sum by 16 (`>> 4`); the 3×3 two-direction output is not scaled. The direct, optimized and AVX2 versions of the four-direction operator all use the same shift (`vpsrlw` in AVX2), so they still match exactly. The gradient check compares the sum before the shift and the clamp.
+5. **Padded ring rows.** In the optimized version, each output pixel reads from 13 ring rows. The ring rows are placed `width + 32` elements apart instead of `width`, so that with a power-of-two width such as 2048 the rows are not exactly 4096 bytes apart. The row buffers for Gx, Gy, A, B, V0 and V1 are in one scratch block of `sobel5x5_scratch_size(width)` bytes that the caller passes to the optimized and AVX2 versions.
 6. **The last block does not need a scalar loop.** The plan was to finish the last partial block of each row with the scalar loop. Instead, when the interior width is not a multiple of 16, the last vector block is moved left so it ends exactly at the last interior pixel (x = w − 3). It overlaps the previous block and recomputes a few pixels with the same values. A scalar loop (from the 25 weights) is used only when the row is narrower than one block (width under 20).
-7. **The scalar version has to be kept scalar.** The compiler can auto-vectorize plain C loops, which would make the "scalar" baseline partly SIMD. Every loop in `sobel5x5_4dir_opt.c` has `#pragma loop(no_vector)`, so the SIMD speedup compares scalar code with AVX2 code.
-8. **Testing the gradients without slowing the timed code.** `sobel5x5_4dir_direct_grad`, `sobel5x5_4dir_opt_grad` and `sobel5x5_4dir_avx2_grad` write seven `int16` planes: Gx, Gy, S, D, Gd, Gdt and the sum before the clamp. The AVX2 test function is the same assembly emitted a second time from a NASM macro with the extra stores switched on (`%if`), so the timed function contains none of them. `main.c` compares all seven planes, then the final images, and prints the count and the first mismatch (x, y, expected, got) for each.
+7. **The scalar version has to be kept scalar.** Without the pragma, the `/Qvec-report:2` report shows the compiler vectorizing two of the loops in `sobel5x5_4dir_opt.c` (the horizontal pass and the V0/V1 pass), which would make the "scalar" baseline partly SIMD. Every loop in `sobel5x5_4dir_opt.c` has `#pragma loop(no_vector)`, so the compiler does not vectorize them (the `/Qvec-report:2` report says "not vectorized due to reason '1400'" for each), and the SIMD speedup compares scalar loops with AVX2 code.
+8. **Testing the gradients without changing the timed AVX2 code.** `sobel5x5_4dir_direct_grad`, `sobel5x5_4dir_opt_grad` and `sobel5x5_4dir_avx2_grad` write seven `int16` planes: Gx, Gy, S, D, Gd, Gdt and the sum before the clamp. The AVX2 test function is the same assembly emitted a second time from a NASM macro with the extra stores switched on (`%if`), so the timed function contains none of them. `main.c` compares all seven planes, then the final images, and prints the count and the first mismatch (x, y, expected, got) for each.
 
 ### Benchmark results
 
@@ -168,14 +168,14 @@ The total speedup (direct / AVX2) is split into two parts: the transformations (
 | 1024x1024 | 1.31× | 16.74× | 21.93× |
 | 2048x2048 | 1.34× | 15.49× | 20.74× |
 
-- **The transformations gave only 1.30× to 1.34×.** The optimized version replaces the direct version's 100 multiply-adds per pixel (four 5×5 filters) with far fewer, but adds loads and stores in their place. For each output pixel it reads 13 values from the ring buffers (5 for Gx, 4 for Gy, 2 from A and 2 from B for S) and 4 from V0 and V1 for D, and for each input pixel it writes 4 ring values and 2 V values. In scalar code each of these is a separate load or store.
-- **SIMD works on 16 pixels at a time, not 32.** The input is 8-bit, but the gradients do not fit in 8 bits (the largest single gradient is 12240), so the AVX2 version works on 16 `int16` lanes per 256-bit register.
+- **The transformations gave 1.30× to 1.34×.** The direct version applies four full 5×5 filters (100 multiply-adds per pixel as written). The optimized version needs far fewer multiplications, but it writes intermediate values to row buffers and reads them back: for each output pixel it reads 13 values from the ring buffers (5 for Gx, 4 for Gy, 2 from A and 2 from B for S) and 4 from V0 and V1 for D. For each output row it also writes 2 values per column to V0 and V1, and for each input row it writes 4 ring values per interior column.
+- **SIMD works on 16 pixels at a time, not 32.** The input is 8-bit, but the gradients do not fit in 8 bits (a single gradient can reach 12,240 = 255 × 48), so the AVX2 version works on 16 `int16` lanes per 256-bit register.
 - **The SIMD speedup goes down as the image gets bigger.** It is 21.1× at 512×512, 16.7× at 1024×1024 and 15.5× at 2048×2048. Per pixel, the optimized scalar version goes from 10.1 ns to 10.2 ns (1% more) from 512×512 to 2048×2048, while the AVX2 version goes from 0.48 ns to 0.66 ns (38% more).
-- **Everything runs on one core.** All versions are single-threaded, so the total speedup (about 20× to 27×) comes only from the transformations and SIMD. Splitting the image rows across the 8 cores of the CPU is the next step if more speed is needed, but it is outside the scope of this project.
+- **Everything runs on one core.** All versions are single-threaded, so the total speedup (about 20× to 27×) comes only from the transformations and SIMD. Splitting the image rows across the CPU cores could be a next step, but it is outside the scope of this project.
 
 ### Build and run (final code)
 
-Needs Visual Studio (C/C++ workload, for `cl`) and NASM on the PATH. Python with `opencv-python` and `numpy` is only needed for `opencv_check.py`.
+Needs Visual Studio (C/C++ workload, for `cl`) and NASM on the PATH. Python is needed for `bench.py` and `opencv_check.py`; `opencv-python` and `numpy` are only needed for `opencv_check.py`.
 
 1. Open a command prompt with the 64-bit compiler: **x64 Native Tools Command Prompt for VS**, or a normal `cmd` window followed by
    `call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"` (adjust the path to your Visual Studio version). Check with `cl`: it must say **for x64**.
@@ -184,7 +184,7 @@ Needs Visual Studio (C/C++ workload, for `cl`) and NASM on the PATH. Python with
    nasm -f win64 ..\sobel5x5_4dir_avx2.asm -o sobel_avx2.obj
    cl /nologo /O2 /W3 ..\main.c ..\sobel3x3_2dir.c ..\sobel5x5_2dir.c ..\sobel5x5_4dir_direct.c ..\sobel5x5_4dir_opt.c sobel_avx2.obj /Fe:sobel.exe
    ```
-   `/O2` is the Release optimization level; a Debug build makes every version several times slower. Add `/Qvec-report:2` to see the vectorizer report: every loop in `sobel5x5_4dir_opt.c` must say "not vectorized due to reason '1400'" (the `#pragma loop(no_vector)`).
+   `/O2` is the optimization level used for all the timings. Add `/Qvec-report:2` to see the vectorizer report: every loop in `sobel5x5_4dir_opt.c` must say "not vectorized due to reason '1400'" (the `#pragma loop(no_vector)`).
 3. Run:
 
 | Command | What it does |
@@ -551,17 +551,15 @@ The 5×5 weights also fit in `int16`. The largest single gradient is 12240 (48 �
 - **System and tools:** Windows 11, with Visual Studio for the C code and NASM for the assembly.
 - **Languages:** C for PNG reading and writing (stb_image and stb_image_write), the scalar baselines, verification and timing; NASM x86-64 assembly for the AVX2 version.
 
-### Build and run
- 
----
-
 ## AI Usage
 
-The group used Claude AI, by Anthropic during the proposal stage for the following:
+The group used Claude AI, by Anthropic in the making of the project for the following:
  
 - **Revising this README.** Claude AI helped reword and restructure sections, make the notation and references consistent, and update the document when the project scope changed throughout revisions.
 - **Double-checking against the papers.** The AI was given source papers, which it used to check the kernel values, the numbers attributed to each paper, and the claims in the related work table. It also checked the overflow bounds and the sum-difference formulas, including a numerical check of the S and D kernels.
 - **Suggesting syntax for the parallelism plan.** Claude AI suggested AVX2 instructions and the order of steps for the plan above (for example, `vpmovzxbw`, `vpabsw`, `vpminuw` before `vpackuswb`, and `vpermq`). These suggestions were based on Intel Intrinsics Guide [6] and will be tested against the direct scalar version before being used.
+- **Coding, Testing, Analysis** Claude AI was utilized to guide the group in writing and understanding the main and testing codes. It was also used to help deepen understanding and analysis of the results.
+- **Video Visualization** Claude AI was used to generate animations for the video presentation for visualization purposes.
 
 ## References
  
